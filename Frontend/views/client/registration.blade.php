@@ -1,0 +1,198 @@
+@extends('layouts.client')
+
+@section('title', $editing ? 'Edit Logbook Record' : 'Personal Logbook')
+
+@section('content')
+    <div class="reg-card">
+        <div class="reg-card-head">
+            <span class="reg-card-icon"><i class="bi bi-journal-plus"></i></span>
+            <div>
+                <h2>{{ $editing ? 'Edit your Logbook Record' : 'Create your Personal Logbook' }}</h2>
+                <p>
+                    {{ $editing
+                        ? 'Update your personal information and visit details for this logbook record.'
+                        : 'Fill out your personal information and visit details below. Your record is saved only after you click SAVE and confirm the details.' }}
+                </p>
+            </div>
+        </div>
+
+        <div class="reg-card-body">
+            <form method="POST"
+                  action="{{ $editing ? route('register.update', $entry->reference_number) : route('register.store') }}"
+                  class="needs-validation"
+                  novalidate
+                  data-confirm-title="{{ $editing ? 'Save changes to your logbook record' : 'Save Personal Logbook entry' }}"
+                  data-confirm="{{ $editing
+                        ? 'Do you want to save the changes to your personal information and visit details?'
+                        : 'Do you want to save this logbook entry with your personal information and visit details?' }}"
+                  data-confirm-accept="CONFIRM SAVE"
+                  data-confirm-cancel="CANCEL"
+                  data-confirm-tone="primary">
+                @csrf
+                @if ($editing)
+                    @method('PUT')
+                @endif
+                @if ($kiosk)
+                    <input type="hidden" name="kiosk" value="1">
+                @endif
+
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <span class="section-number">1</span>
+                        <span class="section-heading">Personal Information</span>
+                        <span class="info-pill"><i class="bi bi-info-circle-fill"></i> Your information stays confidential.</span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="first_name">First name <span class="req">*</span></label>
+                            <input type="text" class="form-control" id="first_name" name="first_name"
+                                   value="{{ old('first_name', $client->first_name ?? '') }}" maxlength="100" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="middle_name">Middle name</label>
+                            <input type="text" class="form-control" id="middle_name" name="middle_name"
+                                   value="{{ old('middle_name', $client->middle_name ?? '') }}" maxlength="100">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="last_name">Last name <span class="req">*</span></label>
+                            <input type="text" class="form-control" id="last_name" name="last_name"
+                                   value="{{ old('last_name', $client->last_name ?? '') }}" maxlength="100" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="suffix">Suffix</label>
+                            <select class="form-select" id="suffix" name="suffix">
+                                <option value="">None</option>
+                                @foreach (['Jr.', 'Sr.', 'II', 'III', 'IV', 'V'] as $suffixOption)
+                                    <option value="{{ $suffixOption }}" @selected(old('suffix', $client->suffix ?? '') === $suffixOption)>{{ $suffixOption }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="sex">Sex <span class="req">*</span></label>
+                            <select class="form-select" id="sex" name="sex" required>
+                                <option value="">Select sex</option>
+                                <option value="male" @selected(old('sex', $client->sex ?? '') === 'male')>Male</option>
+                                <option value="female" @selected(old('sex', $client->sex ?? '') === 'female')>Female</option>
+                                <option value="prefer_not_to_say" @selected(old('sex', $client->sex ?? '') === 'prefer_not_to_say')>Prefer not to say</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="age">Age <span class="req">*</span></label>
+                            <input type="number" class="form-control" id="age" name="age"
+                                   value="{{ old('age', $client->age ?? '') }}" min="0" max="120" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="contact_number">Contact number <span class="req">*</span></label>
+                            <input type="text" class="form-control" id="contact_number" name="contact_number"
+                                   value="{{ old('contact_number', $client->contact_number ?? '') }}" maxlength="30"
+                                   placeholder="0917 123 4567" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section mt-4">
+                    <div class="form-section-title">
+                        <span class="section-number">2</span>
+                        <span class="section-heading">Visit Details</span>
+                        <span class="info-pill"><i class="bi bi-geo-alt-fill"></i> Purpose of the visit</span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="visit_purpose_id">Purpose of visit <span class="req">*</span></label>
+                            <select class="form-select" id="visit_purpose_id" name="visit_purpose_id" required>
+                                <option value="">Select purpose</option>
+                                @foreach ($purposes as $purpose)
+                                    <option value="{{ $purpose->id }}"
+                                            data-purpose-name="{{ $purpose->purpose_name }}"
+                                            @selected((string) old('visit_purpose_id', $entry?->visit_purpose_id ?? '') === (string) $purpose->id)>
+                                        {{ $purpose->purpose_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-4" id="otherPurposeWrap" hidden>
+                            <label class="form-label" for="other_purpose">Please specify the purpose <span class="req">*</span></label>
+                            <input type="text" class="form-control" id="other_purpose" name="other_purpose"
+                                   value="{{ old('other_purpose', $entry?->other_purpose ?? '') }}" maxlength="255"
+                                   placeholder="Enter the purpose of your visit">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="visit_province">Province <span class="req">*</span></label>
+                            <input type="text" class="form-control" id="visit_province" name="visit_province"
+                                   value="{{ old('visit_province', $entry?->visit_province ?? 'La Union') }}"
+                                   list="provinceOptions" maxlength="120" placeholder="Select or type" required>
+                            <datalist id="provinceOptions">
+                                @foreach ($provinceOptions as $province)
+                                    <option value="{{ $province }}">
+                                @endforeach
+                            </datalist>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="visit_municipality">Municipality <span class="req">*</span></label>
+                            <input type="text" class="form-control" id="visit_municipality" name="visit_municipality"
+                                   value="{{ old('visit_municipality', $entry?->visit_municipality ?? '') }}"
+                                   list="municipalityOptions" maxlength="120" placeholder="Select or type" required>
+                            <datalist id="municipalityOptions">
+                                @foreach ($municipalityOptions as $municipality)
+                                    <option value="{{ $municipality }}">
+                                @endforeach
+                            </datalist>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="visit_barangay">Barangay <span class="req">*</span></label>
+                            <input type="text" class="form-control" id="visit_barangay" name="visit_barangay"
+                                   value="{{ old('visit_barangay', $entry?->visit_barangay ?? '') }}"
+                                   list="barangayOptions" maxlength="120" placeholder="Select or type" required>
+                            <datalist id="barangayOptions"></datalist>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="visit_date">Visit date <span class="req">*</span></label>
+                            <input type="date" class="form-control" id="visit_date" name="visit_date"
+                                   value="{{ old('visit_date', $entry?->visit_date?->toDateString() ?? now()->toDateString()) }}"
+                                   max="{{ now()->toDateString() }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                @unless ($editing)
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="privacy" name="privacy" value="1"
+                               @checked(old('privacy')) required>
+                        <label class="form-check-label" for="privacy">
+                            I have read and understood the <a href="{{ route('privacy') }}" target="_blank">privacy notice</a>
+                            and I consent to the processing of my personal information and visit details for this logbook record.
+                            <span class="req">*</span>
+                        </label>
+                    </div>
+                @else
+                    <div class="alert alert-light border mt-3 mb-0" style="font-size:.78rem">
+                        <i class="bi bi-shield-check text-dmw me-1"></i>
+                        Your privacy consent is already on file. Editing updates this record only.
+                    </div>
+                @endunless
+
+                <div class="reg-actions">
+                    <a href="{{ $editing ? route('register.show', $entry->reference_number) : route('home') }}" class="btn btn-soft btn-lg">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        {{ $editing ? 'Back to my record' : 'Back to home' }}
+                    </a>
+                    <button type="submit" class="btn btn-dmw btn-lg">
+                        <i class="bi bi-save me-1"></i> SAVE
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if ($kiosk)
+        <div class="kiosk-note">Logbook kiosk mode &bull; Please inform the guard when you are done.</div>
+    @endif
+@endsection
+
+@push('scripts')
+    <script>window.DMW_BARANGAYS = @json($barangayMap);</script>
+    <script src="{{ url('/assets/js/client.js') }}"></script>
+@endpush

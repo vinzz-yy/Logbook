@@ -1,0 +1,8 @@
+Options -Indexes
+
+# Uploaded logos must remain inert image data. Deny executable or active
+# content even if a future validation change accidentally allows it.
+<FilesMatch "\.(php|phtml|phar|php[0-9]|pl|py|jsp|asp|aspx|sh|cgi|exe|svg|html?)$">
+    SetHandler none
+    Require all denied
+</FilesMatch>

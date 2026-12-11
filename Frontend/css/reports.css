@@ -1,0 +1,49 @@
+/* Reports */
+.report-filter-card { margin-bottom: 1.1rem; }
+
+.report-letterhead {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 3px double var(--dmw-blue);
+  margin-bottom: 0.9rem;
+}
+.report-letterhead img { width: 62px; height: 62px; object-fit: contain; }
+.report-letterhead .gov { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.report-letterhead .dept { font-size: 1.05rem; font-weight: 700; color: var(--dmw-blue); line-height: 1.2; }
+.report-letterhead .addr { font-size: 0.74rem; color: var(--muted); }
+
+.report-title { text-align: center; margin: 0.4rem 0 0.2rem; font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; }
+.report-period { text-align: center; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.9rem; }
+
+.report-meta { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 0.72rem; color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.7rem; }
+
+.report-section-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dmw-blue); margin: 1.2rem 0 0.5rem; }
+
+.report-table { width: 100%; border-collapse: collapse; font-size: 0.73rem; }
+.report-table th, .report-table td { border: 1px solid #dbe2ea; padding: 0.38rem 0.5rem; text-align: left; vertical-align: top; }
+.report-table th { background: #f1f5f9; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.report-table tbody tr:nth-child(even) { background: #fbfcfe; }
+.report-table .num { text-align: right; }
+.report-table .center { text-align: center; }
+
+.signature-row { display: flex; justify-content: space-between; gap: 2rem; margin-top: 2rem; font-size: 0.72rem; }
+.signature-row .sig { text-align: center; min-width: 220px; }
+.signature-row .line { border-top: 1px solid #333; margin-bottom: 0.25rem; padding-top: 0.1rem; }
+.signature-row .name { font-weight: 700; }
+.signature-row .role { color: var(--muted); }
+
+.card-body .report-data-table { min-width: 1040px; }
+
+.report-note { font-size: 0.68rem; color: var(--muted); margin-top: 1rem; }
+
+/* Print sheet */
+.print-sheet { background: #fff; padding: 1.4rem; border-radius: 10px; border: 1px solid var(--border); }
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  .print-sheet { border: 0; padding: 0; }
+  .report-table { font-size: 7.5pt; }
+  .report-table th, .report-table td { padding: 2px 3px; }
+  a[href]::after { content: none !important; }
+}

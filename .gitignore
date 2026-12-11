@@ -1,0 +1,47 @@
+# Local environment and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/*.key
+**/*.pem
+
+# Generated knowledge graph and local tooling output
+/graphify-out/
+
+# Laravel dependencies and build output
+/Backend/vendor/
+/Backend/node_modules/
+/Backend/public/build/
+/Backend/public/hot
+/Backend/public/storage
+/Backend/bootstrap/cache/*.php
+/Backend/.phpunit.result.cache
+/Backend/.phpunit.cache/
+
+# Laravel runtime data and uploads that must not enter the repository
+/Backend/storage/app/private/backups/*
+/Backend/storage/framework/cache/*
+!/Backend/storage/framework/cache/.gitignore
+/Backend/storage/framework/sessions/*
+!/Backend/storage/framework/sessions/.gitignore
+/Backend/storage/framework/views/*
+!/Backend/storage/framework/views/.gitignore
+/Backend/storage/logs/*
+!/Backend/storage/logs/.gitignore
+/Backend/database/*.sqlite*
+
+# The public asset junctions duplicate the authored Frontend source.
+# Recreate them on deployment or let FrontendAssetController serve the files.
+/Backend/public/assets/css
+/Backend/public/assets/js
+/Backend/public/assets/ui
+
+# Database dumps, archives, and OS/editor noise
+*.sql
+*.dump
+*.bak
+*.zip
+*.7z
+*.rar
+.DS_Store
+Thumbs.db

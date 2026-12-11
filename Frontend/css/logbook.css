@@ -1,0 +1,61 @@
+/* Logbook */
+.logbook-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.logbook-stat {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.logbook-stat .n { font-size: 1.15rem; font-weight: 700; line-height: 1.1; }
+.logbook-stat .l { font-size: 0.67rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.logbook-stat i { font-size: 1.1rem; color: var(--dmw-blue); }
+
+.logbook-toolbar { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); }
+.logbook-toolbar .form-control, .logbook-toolbar .form-select { font-size: 0.78rem; }
+.search-input { position: relative; }
+.search-input i { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem; }
+.search-input .form-control { padding-left: 2rem; }
+
+.ref-cell { display: flex; flex-direction: column; gap: 2px; }
+.ref-cell .time { font-size: 0.68rem; color: var(--muted); }
+
+/* Keep the actions menu reachable while the table scrolls horizontally. */
+.logbook-table th:last-child,
+.logbook-table td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 3;
+  background: #fff;
+  box-shadow: -8px 0 12px -12px rgba(15, 23, 42, 0.45);
+}
+.logbook-table thead th:last-child { background: #f8fafc; }
+.logbook-table tbody tr:hover td:last-child { background: #fbfcfe; }
+
+.status-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.status-option {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #fff;
+  text-align: left;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.status-option:hover { border-color: var(--dmw-blue); color: var(--dmw-blue); }
+.status-option.selected { border-color: var(--dmw-blue); background: var(--dmw-blue-soft); color: var(--dmw-blue); }
+.status-option.selected.cancelled { border-color: var(--dmw-red); background: var(--dmw-red-soft); color: var(--dmw-red); }
+.status-option.selected.completed { border-color: var(--dmw-green); background: var(--dmw-green-soft); color: var(--dmw-green); }
+
+.filter-toggle { display: none; }
+
+.detail-status-line { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.detail-header-ref { font-family: Consolas, monospace; font-size: 0.75rem; color: var(--dmw-blue); }
+
+.entry-history { max-height: 220px; overflow-y: auto; }
