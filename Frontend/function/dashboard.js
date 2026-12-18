@@ -45,7 +45,7 @@
 
     const rangeLabel = document.querySelector('[data-range-label]');
     if (rangeLabel) {
-      rangeLabel.textContent = data.range.start + ' to ' + data.range.end;
+      rangeLabel.textContent = data.range.start_label + ' to ' + data.range.end_label;
     }
 
     const chartsData = data.charts;

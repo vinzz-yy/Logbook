@@ -61,8 +61,8 @@
 <table class="data records">
     <thead>
         <tr>
-            <th>No.</th><th>Reference No.</th><th>Client name</th><th>Contact</th><th>Sex</th><th class="num">Age</th>
-            <th>Purpose of visit</th><th>Province</th><th>Municipality</th><th>Barangay</th><th>Date recorded</th><th>Time</th>
+            <th>No.</th><th>Reference No.</th><th>Client name</th><th>Contact</th><th>Classification</th><th>Sex</th><th class="num">Age</th>
+            <th>Purpose of visit</th><th>Province</th><th>Municipality</th><th>Barangay</th><th>Date recorded</th><th>Time (PHT)</th>
         </tr>
     </thead>
     <tbody>
@@ -72,17 +72,18 @@
                 <td>{{ $entry->reference_number }}</td>
                 <td>{{ $entry->client->full_name }}</td>
                 <td>{{ $entry->client->contact_number }}</td>
+                <td>{{ $entry->client->worker_type_label }}</td>
                 <td>{{ $entry->client->sex_label }}</td>
                 <td class="num">{{ $entry->client->age ?? '—' }}</td>
                 <td>{{ $entry->purpose_label }}</td>
                 <td>{{ $entry->province_label }}</td>
                 <td>{{ $entry->municipality_label }}</td>
                 <td>{{ $entry->barangay_label }}</td>
-                <td>{{ $entry->visit_date?->format('Y-m-d') }}</td>
-                <td>{{ $entry->arrival_time }}</td>
+                <td>{{ $entry->visit_date_label }}</td>
+                <td>{{ $entry->arrival_time_label }}</td>
             </tr>
         @empty
-            <tr><td colspan="12">No logbook records matched the selected filters.</td></tr>
+            <tr><td colspan="13">No logbook records matched the selected filters.</td></tr>
         @endforelse
     </tbody>
 </table>

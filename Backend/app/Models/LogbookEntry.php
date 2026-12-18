@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Carbon\Carbon;
 
 class LogbookEntry extends Model
 {
@@ -76,6 +77,18 @@ class LogbookEntry extends Model
     public function getBarangayLabelAttribute(): string
     {
         return $this->visit_barangay ?: 'Not recorded';
+    }
+
+    public function getVisitDateLabelAttribute(): string
+    {
+        return $this->visit_date?->format('F j, Y') ?? '—';
+    }
+
+    public function getArrivalTimeLabelAttribute(): string
+    {
+        return $this->arrival_time
+            ? Carbon::parse($this->arrival_time)->format('g:i A')
+            : '—';
     }
 
     public function getOfficeLabelAttribute(): string

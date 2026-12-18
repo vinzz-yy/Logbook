@@ -39,16 +39,11 @@ class DashboardService
         $inRange = fn () => $this->entries()
             ->whereBetween('visit_date', [$start->toDateString(), $end->toDateString()]);
 
-        $daily = collect(CarbonPeriod::create($start->copy()->startOfDay(), $end->copy()->startOfDay()))
-            ->map(function (Carbon $day) {
-                return [
-                    'label' => $day->format('M j'),
-                    'value' => $this->entries()->whereDate('visit_date', $day)->count(),
-                ];
-            });
+        $days = (int) $start->copy()->startOfDay()->diffInDays($end->copy()->startOfDay()) + 1;
 
-        // Very long ranges are grouped by month to keep the chart readable.
-        if ($daily->count() > 62) {
+        // Very long ranges are grouped by month to keep the chart readable and
+        // avoid running one query per day across multi-year ranges.
+        if ($days > 62) {
             $daily = $inRange()
                 ->selectRaw("DATE_FORMAT(visit_date, '%Y-%m') as bucket, COUNT(*) as total")
                 ->groupBy('bucket')
@@ -58,6 +53,14 @@ class DashboardService
                     'label' => Carbon::createFromFormat('Y-m', $row->bucket)->format('M Y'),
                     'value' => (int) $row->total,
                 ]);
+        } else {
+            $daily = collect(CarbonPeriod::create($start->copy()->startOfDay(), $end->copy()->startOfDay()))
+                ->map(function (Carbon $day) {
+                    return [
+                        'label' => $day->format('M j'),
+                        'value' => $this->entries()->whereDate('visit_date', $day)->count(),
+                    ];
+                });
         }
 
         $weekly = collect(range(7, 0))->map(function (int $offset) {
@@ -96,6 +99,8 @@ class DashboardService
             'range' => [
                 'start' => $start->toDateString(),
                 'end' => $end->toDateString(),
+                'start_label' => $start->format('F j, Y'),
+                'end_label' => $end->format('F j, Y'),
                 'label' => $this->range($period, $from, $to)[2],
             ],
             'kpis' => [

@@ -45,7 +45,7 @@
     </div>
 
     <h2 class="report-title">LOGBOOK RECORD</h2>
-    <div class="report-period">{{ $entry->visit_date?->format('F j, Y') }} &bull; {{ $entry->arrival_time }}</div>
+    <div class="report-period">{{ $entry->visit_date_label }} &bull; {{ $entry->arrival_time_label }}</div>
 
     <h6 class="detail-section-title">Personal information</h6>
     <div class="kv mt-2">
@@ -53,9 +53,10 @@
         <span class="k">Sex</span><span>{{ $entry->client->sex_label }}</span>
         <span class="k">Age</span><span>{{ $entry->client->age ?? '—' }}</span>
         <span class="k">Contact number</span><span>{{ $entry->client->contact_number }}</span>
+        <span class="k">Worker classification</span><span>{{ $entry->client->worker_type_label }}</span>
         <span class="k">Reference number</span><span>{{ $entry->reference_number }}</span>
-        <span class="k">Date recorded</span><span>{{ $entry->visit_date?->format('F j, Y') }}</span>
-        <span class="k">Time recorded</span><span>{{ $entry->arrival_time }}</span>
+        <span class="k">Date recorded</span><span>{{ $entry->visit_date_label }}</span>
+        <span class="k">Time recorded</span><span>{{ $entry->arrival_time_label }}</span>
     </div>
 
     <h6 class="detail-section-title mt-4">Visit details</h6>

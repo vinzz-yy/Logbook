@@ -89,9 +89,29 @@
             </div>
         </form>
 
+        @php
+            $currentSort = $filters['sort'] ?? 'date';
+            $currentDirection = $filters['direction'] ?? 'desc';
+            $sortLink = function (string $column) use ($currentSort, $currentDirection) {
+                $query = request()->query();
+                unset($query['page']);
+                $query['sort'] = $column;
+                $query['direction'] = $currentSort === $column && $currentDirection === 'asc' ? 'desc' : 'asc';
+
+                return route('logbook.index', $query);
+            };
+            $sortIcon = function (string $column) use ($currentSort, $currentDirection) {
+                if ($currentSort !== $column) {
+                    return 'bi-arrow-down-up';
+                }
+
+                return $currentDirection === 'asc' ? 'bi-sort-up' : 'bi-sort-down';
+            };
+        @endphp
+
         <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style="font-size:.75rem;color:var(--muted)">
             <span>Showing {{ $entries->firstItem() ?? 0 }}–{{ $entries->lastItem() ?? 0 }} of {{ number_format($entries->total()) }} records</span>
-            <span class="d-none d-md-inline"><i class="bi bi-info-circle me-1"></i>Newest records first</span>
+            <span class="d-none d-md-inline"><i class="bi bi-info-circle me-1"></i>Click a column heading to sort</span>
         </div>
 
         <div class="table-responsive">
@@ -99,16 +119,26 @@
                 <thead>
                     <tr>
                         <th style="width:48px">No.</th>
-                        <th>Reference</th>
-                        <th>Client</th>
-                        <th>Contact</th>
-                        <th>Sex</th>
-                        <th>Age</th>
-                        <th>Purpose of visit</th>
-                        <th>Province</th>
-                        <th>Municipality</th>
-                        <th>Barangay</th>
-                        <th>Date / Time</th>
+                        @foreach ([
+                            'reference' => 'Reference',
+                            'client' => 'Client',
+                            'contact' => 'Contact',
+                            'worker_type' => 'Classification',
+                            'sex' => 'Sex',
+                            'age' => 'Age',
+                            'purpose' => 'Purpose of visit',
+                            'province' => 'Province',
+                            'municipality' => 'Municipality',
+                            'barangay' => 'Barangay',
+                            'date' => 'Date',
+                            'time' => 'Time (PHT)',
+                        ] as $column => $label)
+                            <th>
+                                <a href="{{ $sortLink($column) }}" class="sort-link {{ $currentSort === $column ? 'active' : '' }}" title="Sort by {{ strtolower($label) }}">
+                                    {{ $label }} <i class="bi {{ $sortIcon($column) }}"></i>
+                                </a>
+                            </th>
+                        @endforeach
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -128,16 +158,15 @@
                                 <span class="client-name">{{ $entry->client->full_name }}</span>
                             </td>
                             <td class="text-nowrap">{{ $entry->client->contact_number ?: '—' }}</td>
+                            <td class="text-nowrap">{{ $entry->client->worker_type_label }}</td>
                             <td class="text-nowrap">{{ $entry->client->sex_label }}</td>
                             <td class="text-nowrap">{{ $entry->client->age ?? '—' }}</td>
                             <td>{{ $entry->purpose_label }}</td>
                             <td>{{ $entry->province_label }}</td>
                             <td>{{ $entry->municipality_label }}</td>
                             <td>{{ $entry->barangay_label }}</td>
-                            <td class="text-nowrap">
-                                <div>{{ $entry->visit_date?->format('M j, Y') }}</div>
-                                <div class="text-muted" style="font-size:.68rem">{{ $entry->arrival_time }}</div>
-                            </td>
+                            <td class="text-nowrap">{{ $entry->visit_date_label }}</td>
+                            <td class="text-nowrap">{{ $entry->arrival_time_label }}</td>
                             <td class="text-end">
                                 <div class="dropdown">
                                     <button class="btn btn-sm btn-soft" type="button" data-bs-toggle="dropdown" aria-expanded="false"
@@ -175,7 +204,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="12">
+                            <td colspan="14">
                                 <div class="table-empty">
                                     <i class="bi bi-journal-x"></i>
                                     <strong>No logbook records found</strong>
@@ -215,6 +244,7 @@
                         <div class="detail-item"><div class="label">Sex</div><div class="value" id="detailSex">—</div></div>
                         <div class="detail-item"><div class="label">Age</div><div class="value" id="detailAge">—</div></div>
                         <div class="detail-item"><div class="label">Contact number</div><div class="value" id="detailContact">—</div></div>
+                        <div class="detail-item"><div class="label">Worker classification</div><div class="value" id="detailWorkerType">—</div></div>
                         <div class="detail-item"><div class="label">Reference number</div><div class="value" id="detailReference">—</div></div>
                         <div class="detail-item"><div class="label">Date recorded</div><div class="value" id="detailDate">—</div></div>
                         <div class="detail-item"><div class="label">Time recorded</div><div class="value" id="detailTime">—</div></div>
@@ -241,5 +271,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ url('/assets/js/logbook.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('js/logbook.js') }}"></script>
 @endpush

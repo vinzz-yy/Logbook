@@ -86,6 +86,8 @@
     const cancel = el.querySelector('.modal-footer [data-bs-dismiss="modal"]');
 
     document.addEventListener('submit', function (event) {
+      if (event.defaultPrevented) return;
+
       const form = event.target.closest('form[data-confirm]');
       if (!form || form.dataset.confirmed === '1') return;
 

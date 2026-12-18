@@ -88,6 +88,23 @@
                                    value="{{ old('contact_number', $client->contact_number ?? '') }}" maxlength="30"
                                    placeholder="0917 123 4567" required>
                         </div>
+                        <div class="col-12">
+                            <label class="form-label d-block">Worker classification <span class="req">*</span></label>
+                            @php($selectedWorkerTypes = (array) old('worker_types', $client->worker_types ?? []))
+                            <div class="d-flex flex-wrap gap-3 pt-1">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="worker_types[]" id="worker_land_based"
+                                           value="land_based" @checked(in_array('land_based', $selectedWorkerTypes, true))>
+                                    <label class="form-check-label" for="worker_land_based">Land-based</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="worker_types[]" id="worker_sea_based"
+                                           value="sea_based" @checked(in_array('sea_based', $selectedWorkerTypes, true))>
+                                    <label class="form-check-label" for="worker_sea_based">Sea-based</label>
+                                </div>
+                            </div>
+                            <div class="form-text">Select one or both, if applicable.</div>
+                        </div>
                     </div>
                 </div>
 
@@ -149,10 +166,16 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label" for="visit_date">Visit date <span class="req">*</span></label>
-                            <input type="date" class="form-control" id="visit_date" name="visit_date"
-                                   value="{{ old('visit_date', $entry?->visit_date?->toDateString() ?? now()->toDateString()) }}"
-                                   max="{{ now()->toDateString() }}" required>
+                            <label class="form-label" for="visit_date_display">Visit date &amp; time</label>
+                            <div class="d-flex gap-2">
+                                <input type="text" class="form-control" id="visit_date_display"
+                                       value="{{ ($entry?->visit_date ?? now())->format('F j, Y') }}"
+                                       readonly aria-readonly="true">
+                                <input type="text" class="form-control text-nowrap" style="max-width:125px"
+                                       value="{{ $entry?->arrival_time ? $entry->arrival_time_label : now()->format('g:i A') }}"
+                                       readonly aria-readonly="true" aria-label="Visit time" tabindex="-1">
+                            </div>
+                            <div class="form-text"><i class="bi bi-lock me-1"></i>Recorded automatically and cannot be changed.</div>
                         </div>
                     </div>
                 </div>
@@ -175,7 +198,7 @@
                 @endunless
 
                 <div class="reg-actions">
-                    <a href="{{ $editing ? route('register.show', $entry->reference_number) : route('home') }}" class="btn btn-soft btn-lg">
+                    <a href="{{ $editing ? route('register.show', array_merge(['reference' => $entry->reference_number], $kiosk ? ['kiosk' => 1] : [])) : route('home') }}" class="btn btn-soft btn-lg">
                         <i class="bi bi-arrow-left me-1"></i>
                         {{ $editing ? 'Back to my record' : 'Back to home' }}
                     </a>
@@ -194,5 +217,5 @@
 
 @push('scripts')
     <script>window.DMW_BARANGAYS = @json($barangayMap);</script>
-    <script src="{{ url('/assets/js/client.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('js/client.js') }}"></script>
 @endpush

@@ -104,7 +104,7 @@
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
                 <h2 class="card-title mb-0">Report data</h2>
-                <div class="text-muted" style="font-size:.72rem">{{ $report['title'] }} &bull; {{ $report['period_label'] }}</div>
+                <div class="text-muted" style="font-size:.72rem">{{ $report['title'] }} &bull; {{ $report['period_label'] }} &bull; Click a column heading to sort</div>
             </div>
             <span class="badge badge-blue">{{ number_format($report['total']) }} records</span>
         </div>
@@ -123,5 +123,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ url('/assets/js/reports.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('js/reports.js') }}"></script>
 @endpush

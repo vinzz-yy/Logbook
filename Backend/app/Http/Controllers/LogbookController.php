@@ -6,6 +6,7 @@ use App\Models\LogbookEntry;
 use App\Models\VisitPurpose;
 use App\Services\ActivityLogger;
 use App\Support\ExportSanitizer;
+use App\Support\LogbookSort;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -19,9 +20,7 @@ class LogbookController extends Controller
             ->when($filters['archived'] === '1', fn ($q) => $q->whereNotNull('archived_at'), fn ($q) => $q->whereNull('archived_at'))
             ->filter($filters);
 
-        $entries = $query->orderByDesc('visit_date')
-            ->orderByDesc('arrival_time')
-            ->orderByDesc('id')
+        $entries = LogbookSort::apply($query, $filters['sort'], $filters['direction'])
             ->paginate(15)
             ->withQueryString();
 
@@ -56,8 +55,8 @@ class LogbookController extends Controller
             'entry' => [
                 'id' => $logbook->id,
                 'reference_number' => $logbook->reference_number,
-                'visit_date' => $logbook->visit_date?->format('F j, Y'),
-                'arrival_time' => $logbook->arrival_time,
+                'visit_date' => $logbook->visit_date_label,
+                'arrival_time' => $logbook->arrival_time_label,
                 'archived_at' => $logbook->archived_at?->format('M j, Y g:i A'),
             ],
             'client' => [
@@ -65,6 +64,7 @@ class LogbookController extends Controller
                 'sex' => $logbook->client->sex_label,
                 'age' => $logbook->client->age,
                 'contact_number' => $logbook->client->contact_number,
+                'worker_type' => $logbook->client->worker_type_label,
             ],
             'visit' => [
                 'purpose' => $logbook->purpose_label,
@@ -91,19 +91,18 @@ class LogbookController extends Controller
     {
         $filters = $this->filters($request);
 
-        $entries = LogbookEntry::with(['client', 'purpose'])
+        $query = LogbookEntry::with(['client', 'purpose'])
             ->when($filters['archived'] === '1', fn ($q) => $q->whereNotNull('archived_at'), fn ($q) => $q->whereNull('archived_at'))
-            ->filter($filters)
-            ->orderBy('visit_date')
-            ->orderBy('arrival_time')
-            ->get();
+            ->filter($filters);
+
+        $entries = LogbookSort::apply($query, $filters['sort'], $filters['direction'])->get();
 
         ActivityLogger::record('logbook_exported', 'Exported '.$entries->count().' logbook records with visit details to CSV.');
 
         return response()->streamDownload(function () use ($entries) {
             $handle = fopen('php://output', 'w');
             fputcsv($handle, [
-                'Reference No.', 'Client', 'Sex', 'Age', 'Contact', 'Purpose of Visit',
+                'Reference No.', 'Client', 'Sex', 'Age', 'Contact', 'Worker Classification', 'Purpose of Visit',
                 'Location / Destination', 'Province', 'Municipality', 'Barangay', 'Specific Office',
                 'Other Visit Information', 'Date Recorded', 'Time Recorded',
             ]);
@@ -116,6 +115,7 @@ class LogbookController extends Controller
                         $entry->client->sex_label,
                         $entry->client->age,
                         $entry->client->contact_number,
+                        $entry->client->worker_type_label,
                         $entry->purpose_label,
                         $entry->visit_location_label,
                         $entry->province_label,
@@ -123,8 +123,8 @@ class LogbookController extends Controller
                         $entry->barangay_label,
                         $entry->office_label,
                         $entry->additional_concerns ?: 'Not recorded',
-                        $entry->visit_date?->toDateString(),
-                        $entry->arrival_time,
+                        $entry->visit_date_label,
+                        $entry->arrival_time_label,
                     ]
                 ));
             }
@@ -180,6 +180,8 @@ class LogbookController extends Controller
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
             'archived' => ['nullable', 'in:0,1'],
+            'sort' => ['nullable', 'in:'.implode(',', LogbookSort::COLUMNS)],
+            'direction' => ['nullable', 'in:asc,desc'],
         ]);
 
         return [
@@ -190,6 +192,8 @@ class LogbookController extends Controller
             'from' => $validated['from'] ?? null,
             'to' => $validated['to'] ?? null,
             'archived' => auth()->user()?->isSuperAdmin() === true && ($validated['archived'] ?? '0') === '1' ? '1' : '0',
+            'sort' => $validated['sort'] ?? null,
+            'direction' => $validated['direction'] ?? null,
         ];
     }
 }

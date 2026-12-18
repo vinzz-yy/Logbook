@@ -51,17 +51,20 @@ class ClientRegistrationService
                 ];
             }
 
+            $recordedAt = now();
+
             $entry = LogbookEntry::create(array_merge([
                 'reference_number' => $this->references->next(),
                 'client_id' => $client->id,
-                'arrival_time' => now()->format('H:i:s'),
+                'visit_date' => $recordedAt->toDateString(),
+                'arrival_time' => $recordedAt->format('H:i:s'),
                 'status' => 'logbook',
             ], $this->entryAttributes($data)));
 
             ClientConsent::create([
                 'client_id' => $client->id,
                 'logbook_entry_id' => $entry->id,
-                'privacy_notice_version' => SystemSetting::get('privacy_version', '1.0'),
+                'privacy_notice_version' => SystemSetting::get('privacy_version', config('privacy.version', '1.0')),
                 'ip_address' => request()->ip(),
                 'consented_at' => now(),
             ]);
@@ -111,7 +114,19 @@ class ClientRegistrationService
             'sex' => $data['sex'] ?? null,
             'age' => $data['age'] ?? null,
             'contact_number' => $this->normalizeContact($data['contact_number']),
+            'worker_types' => $this->normalizeWorkerTypes($data['worker_types'] ?? []),
         ];
+    }
+
+    private function normalizeWorkerTypes(mixed $types): array
+    {
+        $allowed = ['land_based', 'sea_based'];
+
+        return collect(is_array($types) ? $types : [])
+            ->filter(fn ($type) => is_string($type) && in_array($type, $allowed, true))
+            ->unique()
+            ->values()
+            ->all();
     }
 
     private function entryAttributes(array $data): array
@@ -126,7 +141,6 @@ class ClientRegistrationService
             'visit_province' => trim($data['visit_province']),
             'visit_municipality' => trim($data['visit_municipality']),
             'visit_barangay' => trim($data['visit_barangay']),
-            'visit_date' => $data['visit_date'],
         ];
     }
 

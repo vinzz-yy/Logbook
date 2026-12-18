@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\LogbookEntry;
+use App\Support\LogbookSort;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -44,10 +45,9 @@ class ReportService
                 }
 
                 return $q->where('visit_municipality', 'like', '%'.$municipality.'%');
-            })
-            ->orderBy('visit_date')
-            ->orderBy('arrival_time')
-            ->get();
+            });
+
+        $entries = LogbookSort::apply($entries, $filters['sort'] ?? null, $filters['direction'] ?? null)->get();
 
         return [
             'type' => $type,

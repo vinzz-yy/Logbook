@@ -3,20 +3,25 @@
 @section('title', 'Privacy Notice')
 
 @section('content')
+    @php
+        $privacyVersion = \App\Models\SystemSetting::get('privacy_version', config('privacy.version', '1.2'));
+        $privacyNotice = \App\Models\SystemSetting::get('privacy_notice', config('privacy.notice'));
+    @endphp
+
     <div class="reg-card">
         <div class="reg-card-head">
             <span class="reg-card-icon"><i class="bi bi-shield-lock"></i></span>
             <div>
                 <h2>Privacy Notice</h2>
-                <p>Data Privacy Act of 2012 (Republic Act No. 10173) &bull; Notice version {{ \App\Models\SystemSetting::get('privacy_version', '1.0') }}</p>
+                <p>In Compliance with Republic Act No. 10173 – Data Privacy Act of 2012</p>
+                <p style="margin-top:.25rem;font-size:.82rem">Official Personal Logbook System – Department of Migrant Workers (DMW), San Fernando, La Union</p>
+                <span class="badge badge-blue mt-2">Notice version {{ $privacyVersion }}</span>
             </div>
         </div>
         <div class="reg-card-body">
-            @php($systemDescription = \App\Models\SystemSetting::get('system_description'))
-            @if ($systemDescription)
-                <p class="text-muted mb-3">{{ $systemDescription }}</p>
-            @endif
-            <div class="privacy-box" style="max-height:none">{!! nl2br(e(\App\Models\SystemSetting::get('privacy_notice'))) !!}</div>
+            <div class="privacy-box privacy-notice" style="max-height:none">
+                {!! \App\Support\PrivacyNotice::render($privacyNotice) !!}
+            </div>
 
             <div class="row g-3 mt-3">
                 <div class="col-md-4">
@@ -36,9 +41,10 @@
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="review-block"><div class="review-block-head">Your rights</div>
+                    <div class="review-block"><div class="review-block-head">Notice information</div>
                         <div class="review-block-body" style="grid-template-columns:1fr">
-                            <div class="v">To be informed, to object, to access, to rectify, to erase or block, to damages, and to data portability under RA 10173.</div>
+                            <div><div class="l">Legal basis</div><div class="v">Republic Act No. 10173 – Data Privacy Act of 2012 and its Implementing Rules and Regulations.</div></div>
+                            <div><div class="l">Notice version</div><div class="v">{{ $privacyVersion }}</div></div>
                         </div>
                     </div>
                 </div>

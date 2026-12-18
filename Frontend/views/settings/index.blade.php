@@ -85,7 +85,7 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">Privacy notice version <span class="req">*</span></label>
-                                <input type="text" class="form-control" name="privacy_version" value="{{ old('privacy_version', $settings['privacy_version'] ?? '1.0') }}" required maxlength="20">
+                                <input type="text" class="form-control" name="privacy_version" value="{{ old('privacy_version', $settings['privacy_version'] ?? config('privacy.version', '1.2')) }}" required maxlength="20">
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">Kiosk reset (seconds) <span class="req">*</span></label>
@@ -94,7 +94,7 @@
                             <div class="col-12">
                                 <label class="form-label">Privacy notice <span class="req">*</span></label>
                                 <textarea class="form-control" name="privacy_notice" rows="8" required maxlength="20000">{{ old('privacy_notice', $settings['privacy_notice'] ?? '') }}</textarea>
-                                <div class="form-text">Displayed on the public logbook form and privacy page.</div>
+                                <div class="form-text">Displayed on the public privacy page. Start a line with "## " for a section heading, or "- " for a bullet point.</div>
                             </div>
                         </div>
                     </div>

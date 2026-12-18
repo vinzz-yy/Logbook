@@ -16,7 +16,15 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->string('search')->toString() ?: null;
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'role' => ['nullable', 'in:admin,super_admin'],
+            'status' => ['nullable', 'in:active,inactive'],
+        ]);
+
+        $search = trim((string) ($validated['search'] ?? '')) ?: null;
+        $role = $validated['role'] ?? null;
+        $status = $validated['status'] ?? null;
 
         $users = User::query()
             ->when($search, function ($q, $term) {
@@ -27,8 +35,8 @@ class UserController extends Controller
                         ->orWhere('email', 'like', $term);
                 });
             })
-            ->when($request->string('role')->toString(), fn ($q, $role) => $q->where('role', $role))
-            ->when($request->string('status')->toString(), fn ($q, $status) => $q->where('status', $status))
+            ->when($role, fn ($q, $role) => $q->where('role', $role))
+            ->when($status, fn ($q, $status) => $q->where('status', $status))
             ->orderByRaw("role = 'super_admin' desc")
             ->orderBy('name')
             ->paginate(10)
@@ -94,6 +102,7 @@ class UserController extends Controller
         }
 
         $before = $user->only(['name', 'username', 'email', 'contact_number', 'role', 'status']);
+        $wasActive = $user->isActive();
         $passwordChanged = filled($data['password'] ?? null);
         $changes = [];
         foreach (array_keys($before) as $field) {
@@ -103,8 +112,9 @@ class UserController extends Controller
         }
 
         $user->update($data);
+        $deactivated = $wasActive && ! $user->isActive();
 
-        if ($passwordChanged) {
+        if ($passwordChanged || $deactivated) {
             $user->forceFill(['remember_token' => null])->save();
             $this->revokeSessions($user, $user->is(auth()->user()));
         }

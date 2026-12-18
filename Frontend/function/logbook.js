@@ -38,8 +38,9 @@
         text('detailReference', data.entry.reference_number);
         text('detailName', data.client.full_name);
         text('detailSex', data.client.sex);
-        text('detailAge', data.client.age ? data.client.age + ' years old' : null);
+        text('detailAge', data.client.age !== null && data.client.age !== undefined && data.client.age !== '' ? data.client.age + ' years old' : null);
         text('detailContact', data.client.contact_number);
+        text('detailWorkerType', data.client.worker_type);
         text('detailDate', data.entry.visit_date);
         text('detailTime', data.entry.arrival_time);
         text('detailPurpose', data.visit?.purpose);

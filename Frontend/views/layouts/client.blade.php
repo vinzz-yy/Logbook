@@ -62,10 +62,10 @@
     @include('components.modal')
 
     <script src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}" data-dmw-core></script>
-    <script src="{{ url('/assets/js/app.js') }}" data-dmw-core></script>
+    <script src="{{ \App\Support\Asset::url('js/app.js') }}" data-dmw-core></script>
     <script>window.DMW_NOTIFICATIONS = {{ \App\Models\SystemSetting::get('notifications_enabled', '1') === '1' ? 'true' : 'false' }};</script>
-    <script src="{{ url('/assets/js/notifications.js') }}" data-dmw-core></script>
-    <script src="{{ url('/assets/js/validation.js') }}" data-dmw-core></script>
+    <script src="{{ \App\Support\Asset::url('js/notifications.js') }}" data-dmw-core></script>
+    <script src="{{ \App\Support\Asset::url('js/validation.js') }}" data-dmw-core></script>
     @stack('scripts')
 </body>
 </html>

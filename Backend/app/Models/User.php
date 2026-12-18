@@ -40,6 +40,16 @@ class User extends Authenticatable
         return $this->hasMany(ActivityLog::class);
     }
 
+    public function logbookEntries(): HasMany
+    {
+        return $this->hasMany(LogbookEntry::class, 'processed_by');
+    }
+
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(VisitStatusHistory::class, 'changed_by');
+    }
+
     public function isSuperAdmin(): bool
     {
         return $this->role === 'super_admin';

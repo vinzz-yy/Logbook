@@ -13,6 +13,7 @@
     if (!form.checkValidity()) {
       event.preventDefault();
       event.stopPropagation();
+      delete form.dataset.confirmed;
       form.classList.add('was-validated');
 
       const firstInvalid = form.querySelector(':invalid');
@@ -20,6 +21,10 @@
       firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+
+    // The confirmation dialog will re-submit the form. Do not disable the
+    // button before the user accepts, or it remains disabled after Cancel.
+    if (form.matches('form[data-confirm]') && form.dataset.confirmed !== '1') return;
 
     const submitter = form.querySelector('[type="submit"]:not([formnovalidate])');
     if (submitter) {

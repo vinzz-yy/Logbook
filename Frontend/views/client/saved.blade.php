@@ -14,7 +14,7 @@
 
         <div class="reg-card-body">
             <div class="d-flex gap-2 flex-wrap mb-3">
-                <a href="{{ route('register.edit', $entry->reference_number) }}" class="btn btn-dmw">
+                <a href="{{ route('register.edit', array_merge(['reference' => $entry->reference_number], $kiosk ? ['kiosk' => 1] : [])) }}" class="btn btn-dmw">
                     <i class="bi bi-pencil-square me-1"></i> Edit this record
                 </a>
                 <a href="{{ route('register', $kiosk ? ['kiosk' => 1] : []) }}" class="btn btn-soft">
@@ -32,8 +32,9 @@
                     <div><div class="l">Sex</div><div class="v">{{ $entry->client->sex_label }}</div></div>
                     <div><div class="l">Age</div><div class="v">{{ $entry->client->age }} years old</div></div>
                     <div><div class="l">Contact number</div><div class="v">{{ $entry->client->contact_number }}</div></div>
+                    <div><div class="l">Worker classification</div><div class="v">{{ $entry->client->worker_type_label }}</div></div>
                     <div><div class="l">Date recorded</div><div class="v">{{ $entry->visit_date?->format('F j, Y') }}</div></div>
-                    <div><div class="l">Time recorded</div><div class="v">{{ $entry->arrival_time }}</div></div>
+                    <div><div class="l">Time recorded</div><div class="v">{{ $entry->arrival_time_label }}</div></div>
                 </div>
             </div>
 
@@ -67,5 +68,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ url('/assets/js/client.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('js/client.js') }}"></script>
 @endpush

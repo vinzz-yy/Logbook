@@ -18,12 +18,14 @@ class Client extends Model
         'sex',
         'age',
         'contact_number',
+        'worker_types',
     ];
 
     protected function casts(): array
     {
         return [
             'age' => 'integer',
+            'worker_types' => 'array',
         ];
     }
 
@@ -55,5 +57,18 @@ class Client extends Model
             'female' => 'Female',
             default => 'Not specified',
         };
+    }
+
+    public function getWorkerTypeLabelAttribute(): string
+    {
+        $labels = [];
+
+        foreach (['land_based' => 'Land-based', 'sea_based' => 'Sea-based'] as $value => $label) {
+            if (in_array($value, $this->worker_types ?? [], true)) {
+                $labels[] = $label;
+            }
+        }
+
+        return $labels ? implode(', ', $labels) : 'Not recorded';
     }
 }

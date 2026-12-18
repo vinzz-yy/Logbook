@@ -134,7 +134,7 @@ class ClientRegistrationController extends Controller
 
         return [
             'client' => $entry->client->only([
-                'first_name', 'middle_name', 'last_name', 'suffix', 'sex', 'age', 'contact_number',
+                'first_name', 'middle_name', 'last_name', 'suffix', 'sex', 'age', 'contact_number', 'worker_types',
             ]),
             'entry' => $entry->only([
                 'visit_purpose_id', 'other_purpose', 'visit_province', 'visit_municipality',
@@ -149,20 +149,57 @@ class ClientRegistrationController extends Controller
     private function formOptions(): array
     {
         $directory = collect(config('la_union.municipalities', []));
-        $municipalities = Client::query()
+
+        $historicalMunicipalities = Client::query()
             ->whereNotNull('municipality')
             ->where('municipality', '<>', '')
             ->distinct()
-            ->orderBy('municipality')
             ->pluck('municipality')
+            ->concat(
+                LogbookEntry::query()
+                    ->whereNotNull('visit_municipality')
+                    ->where('visit_municipality', '<>', '')
+                    ->distinct()
+                    ->pluck('visit_municipality')
+            );
+
+        $municipalities = $historicalMunicipalities
             ->merge($directory->keys())
-            ->unique()
+            ->map(fn ($value) => trim((string) $value))
+            ->filter()
+            ->unique(fn ($value) => mb_strtolower($value))
             ->sort()
             ->values();
 
         // Use the complete La Union directory for known municipalities, but
         // retain any historical municipality/barangay values from old records.
-        $barangayMap = $directory->map(fn ($rows) => collect($rows)->values());
+        $barangayMap = $directory->map(
+            fn ($rows) => collect($rows)->map(fn ($value) => trim((string) $value))->filter()->values()
+        );
+
+        $mergeHistoricalBarangay = function ($municipality, $barangay) use ($barangayMap) {
+            $municipality = trim((string) $municipality);
+            $barangay = trim((string) $barangay);
+
+            if ($municipality === '' || $barangay === '') {
+                return;
+            }
+
+            $mapKey = $barangayMap->keys()->first(
+                fn ($key) => mb_strtolower((string) $key) === mb_strtolower($municipality)
+            ) ?? $municipality;
+
+            $existing = collect($barangayMap->get($mapKey, []))
+                ->map(fn ($value) => trim((string) $value))
+                ->filter()
+                ->values();
+
+            if (! $existing->contains(fn ($value) => mb_strtolower($value) === mb_strtolower($barangay))) {
+                $existing->push($barangay);
+            }
+
+            $barangayMap->put($mapKey, $existing->values());
+        };
 
         Client::query()
             ->whereNotNull('municipality')
@@ -171,14 +208,18 @@ class ClientRegistrationController extends Controller
             ->where('barangay', '<>', '')
             ->select('municipality', 'barangay')
             ->distinct()
-            ->orderBy('barangay')
             ->get()
-            ->groupBy('municipality')
-            ->each(function ($rows, $municipality) use ($barangayMap) {
-                if (! $barangayMap->has($municipality)) {
-                    $barangayMap->put($municipality, $rows->pluck('barangay')->values());
-                }
-            });
+            ->each(fn ($row) => $mergeHistoricalBarangay($row->municipality, $row->barangay));
+
+        LogbookEntry::query()
+            ->whereNotNull('visit_municipality')
+            ->where('visit_municipality', '<>', '')
+            ->whereNotNull('visit_barangay')
+            ->where('visit_barangay', '<>', '')
+            ->select('visit_municipality as municipality', 'visit_barangay as barangay')
+            ->distinct()
+            ->get()
+            ->each(fn ($row) => $mergeHistoricalBarangay($row->municipality, $row->barangay));
 
         return [
             'purposes' => VisitPurpose::active()->orderBy('sort_order')->orderBy('purpose_name')->get(),

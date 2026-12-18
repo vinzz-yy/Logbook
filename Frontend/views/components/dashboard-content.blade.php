@@ -24,7 +24,7 @@
     </div>
 
     <div class="text-muted small">
-        <i class="bi bi-calendar3 me-1"></i><span data-range-label>{{ $data['range']['start'] }} to {{ $data['range']['end'] }}</span>
+        <i class="bi bi-calendar3 me-1"></i><span data-range-label>{{ $data['range']['start_label'] }} to {{ $data['range']['end_label'] }}</span>
     </div>
 </div>
 
@@ -118,7 +118,7 @@
                                     <td><span class="ref">{{ $entry->reference_number }}</span></td>
                                     <td><span class="client-name">{{ $entry->client->full_name }}</span></td>
                                     <td>{{ $entry->purpose_label }}</td>
-                                    <td class="text-nowrap">{{ $entry->visit_date?->format('M j, Y') }} &bull; {{ $entry->arrival_time }}</td>
+                                    <td class="text-nowrap">{{ $entry->visit_date_label }} &bull; {{ $entry->arrival_time_label }}</td>
                                 </tr>
                             @empty
                                 <tr><td colspan="4"><div class="table-empty"><i class="bi bi-journal-x"></i><strong>No logbook records yet</strong>New records will appear here.</div></td></tr>
@@ -167,5 +167,5 @@
             initial: @json(['kpis' => $data['kpis'], 'charts' => $data['charts'], 'range' => $data['range']])
         };
     </script>
-    <script src="{{ url('/assets/js/dashboard.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('js/dashboard.js') }}"></script>
 @endpush

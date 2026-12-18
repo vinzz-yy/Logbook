@@ -9,11 +9,18 @@ class ActivityLogController extends Controller
 {
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'type' => ['nullable', 'string', 'max:100'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
         $filters = [
-            'search' => $request->string('search')->toString() ?: null,
-            'type' => $request->string('type')->toString() ?: null,
-            'from' => $request->string('from')->toString() ?: null,
-            'to' => $request->string('to')->toString() ?: null,
+            'search' => trim((string) ($validated['search'] ?? '')) ?: null,
+            'type' => trim((string) ($validated['type'] ?? '')) ?: null,
+            'from' => $validated['from'] ?? null,
+            'to' => $validated['to'] ?? null,
         ];
 
         $activities = ActivityLog::with('user')

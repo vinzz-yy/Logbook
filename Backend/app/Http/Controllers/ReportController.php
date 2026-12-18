@@ -7,6 +7,7 @@ use App\Models\VisitPurpose;
 use App\Services\ActivityLogger;
 use App\Services\ReportService;
 use App\Support\ExportSanitizer;
+use App\Support\LogbookSort;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -27,7 +28,8 @@ class ReportController extends Controller
 
         $perPage = 30;
         $lastPage = max(1, (int) ceil($report['total'] / $perPage));
-        $page = min(max(1, (int) $request->query('page', 1)), $lastPage);
+        $pageInput = $request->query('page');
+        $page = min(max(1, is_scalar($pageInput) ? (int) $pageInput : 1), $lastPage);
 
         $report['entries'] = new LengthAwarePaginator(
             $report['entries']->forPage($page, $perPage)->values(),
@@ -83,6 +85,8 @@ class ReportController extends Controller
             'client' => ['nullable', 'string', 'max:150'],
             'purpose' => ['nullable', 'integer'],
             'municipality' => ['nullable', 'string', 'max:120'],
+            'sort' => ['nullable', 'in:'.implode(',', LogbookSort::COLUMNS)],
+            'direction' => ['nullable', 'in:asc,desc'],
         ]);
 
         return $validated + ['type' => 'all'];
@@ -101,7 +105,7 @@ class ReportController extends Controller
         $address = SystemSetting::get('office_address', 'San Fernando, La Union');
 
         $headers = [
-            'Reference No.', 'Client Name', 'Contact Number', 'Sex', 'Age', 'Purpose of Visit',
+            'Reference No.', 'Client Name', 'Contact Number', 'Classification', 'Sex', 'Age', 'Purpose of Visit',
             'Province', 'Municipality', 'Barangay', 'Date Recorded', 'Time Recorded',
         ];
         $lastColumn = chr(ord('A') + count($headers) - 1);
@@ -137,14 +141,15 @@ class ReportController extends Controller
                 $entry->reference_number,
                 $entry->client->full_name,
                 $entry->client->contact_number,
+                $entry->client->worker_type_label,
                 $entry->client->sex_label,
                 $entry->client->age,
                 $entry->purpose_label,
                 $entry->province_label,
                 $entry->municipality_label,
                 $entry->barangay_label,
-                $entry->visit_date?->format('Y-m-d'),
-                $entry->arrival_time,
+                $entry->visit_date_label,
+                $entry->arrival_time_label,
             ]);
         }
 
@@ -182,7 +187,7 @@ class ReportController extends Controller
             $handle = fopen('php://output', 'w');
 
             fputcsv($handle, [
-                'Reference No.', 'Client Name', 'Contact Number', 'Sex', 'Age', 'Purpose of Visit',
+                'Reference No.', 'Client Name', 'Contact Number', 'Classification', 'Sex', 'Age', 'Purpose of Visit',
                 'Province', 'Municipality', 'Barangay', 'Date Recorded', 'Time Recorded',
             ]);
 
@@ -193,14 +198,15 @@ class ReportController extends Controller
                         $entry->reference_number,
                         $entry->client->full_name,
                         $entry->client->contact_number,
+                        $entry->client->worker_type_label,
                         $entry->client->sex_label,
                         $entry->client->age,
                         $entry->purpose_label,
                         $entry->province_label,
                         $entry->municipality_label,
                         $entry->barangay_label,
-                        $entry->visit_date?->format('Y-m-d'),
-                        $entry->arrival_time,
+                        $entry->visit_date_label,
+                        $entry->arrival_time_label,
                     ]
                 ));
             }
@@ -273,14 +279,14 @@ XML);
         }
 
         $headers = [
-            'No.', 'Reference No.', 'Client name', 'Contact', 'Sex', 'Age', 'Purpose of visit',
+            'No.', 'Reference No.', 'Client name', 'Contact', 'Classification', 'Sex', 'Age', 'Purpose of visit',
             'Province', 'Municipality', 'Barangay', 'Date recorded', 'Time',
         ];
-        $widths = [500, 1900, 1600, 1200, 650, 500, 1950, 1200, 1400, 1400, 1100, 1000];
+        $widths = [500, 1900, 1500, 1100, 1100, 650, 500, 1550, 1100, 1300, 1300, 1000, 900];
 
         $headerCells = '';
         foreach ($headers as $index => $header) {
-            $headerCells .= $this->docxCell($header, $widths[$index], true, $index === 5 ? 'right' : 'left');
+            $headerCells .= $this->docxCell($header, $widths[$index], true, $index === 6 ? 'right' : 'left');
         }
         $rows = '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>'.$headerCells.'</w:tr>';
 
@@ -290,19 +296,20 @@ XML);
                 $entry->reference_number,
                 $entry->client->full_name,
                 $entry->client->contact_number,
+                $entry->client->worker_type_label,
                 $entry->client->sex_label,
                 $entry->client->age ?? '—',
                 $entry->purpose_label,
                 $entry->province_label,
                 $entry->municipality_label,
                 $entry->barangay_label,
-                $entry->visit_date?->format('Y-m-d'),
-                $entry->arrival_time,
+                $entry->visit_date_label,
+                $entry->arrival_time_label,
             ];
 
             $cells = '';
             foreach ($values as $cellIndex => $value) {
-                $cells .= $this->docxCell((string) $value, $widths[$cellIndex], false, $cellIndex === 5 ? 'right' : 'left');
+                $cells .= $this->docxCell((string) $value, $widths[$cellIndex], false, $cellIndex === 6 ? 'right' : 'left');
             }
             $rows .= '<w:tr><w:trPr><w:cantSplit/></w:trPr>'.$cells.'</w:tr>';
         }

@@ -25,9 +25,30 @@
       if (label) label.textContent = remaining;
       if (remaining <= 0) {
         window.clearInterval(tick);
-        window.location.href = '/register';
+        window.location.href = '/register?kiosk=1';
       }
     }, 1000);
+  }
+
+  function initWorkerClassification() {
+    const boxes = document.querySelectorAll('input[name="worker_types[]"]');
+    if (!boxes.length) return;
+
+    const form = boxes[0].closest('form');
+    if (!form || form.dataset.workerTypesBound === '1') return;
+    form.dataset.workerTypesBound = '1';
+
+    const updateValidity = function () {
+      const selected = Array.from(boxes).some(function (box) { return box.checked; });
+      boxes.forEach(function (box) {
+        box.setCustomValidity(selected ? '' : 'Select at least one worker classification (Land-based or Sea-based).');
+      });
+    };
+
+    boxes.forEach(function (box) {
+      box.addEventListener('change', updateValidity);
+    });
+    updateValidity();
   }
 
   function initVisitDetails() {
@@ -94,6 +115,7 @@
   function initClientPage() {
     initKioskCountdown();
     initVisitDetails();
+    initWorkerClassification();
   }
 
   document.addEventListener('DOMContentLoaded', initClientPage);
