@@ -12,11 +12,25 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SystemSettingController extends Controller
 {
+    /**
+     * Tables removed by the cleanup migration but still present in older
+     * downloadable backups. Restore accepts them, then drops them after the
+     * backup has been imported so legacy files remain restorable.
+     */
+    private const RETIRED_TABLES = [
+        'office_sections',
+        'password_reset_tokens',
+        'jobs',
+        'job_batches',
+        'failed_jobs',
+    ];
+
     public function index()
     {
         $backups = collect(Storage::disk('local')->files('backups'))
@@ -185,6 +199,7 @@ class SystemSettingController extends Controller
             // Backups may predate a schema migration. Apply any pending
             // migrations so restored data is immediately usable.
             Artisan::call('migrate', ['--force' => true]);
+            $this->dropRetiredTables();
             SystemSetting::flushCache();
         } catch (\Throwable $e) {
             Log::error('Database restore failed.', ['error' => $e->getMessage()]);
@@ -211,11 +226,16 @@ class SystemSettingController extends Controller
      */
     private function validateRestoreSql(string $sql): void
     {
-        $tables = $this->databaseTables();
+        $currentTables = $this->databaseTables();
 
-        if ($tables === []) {
+        if ($currentTables === []) {
             throw new \InvalidArgumentException('The target database has no tables.');
         }
+
+        $allowedTables = array_values(array_unique(array_merge(
+            $currentTables,
+            self::RETIRED_TABLES
+        )));
 
         foreach ($this->splitSqlStatements($sql) as $statement) {
             if (preg_match('/^SET\s+FOREIGN_KEY_CHECKS\s*=\s*[01]$/i', $statement) === 1) {
@@ -223,21 +243,30 @@ class SystemSettingController extends Controller
             }
 
             if (preg_match('/^DROP\s+TABLE\s+IF\s+EXISTS\s+`([^`]+)`$/i', $statement, $match) === 1
-                && in_array($match[1], $tables, true)) {
+                && in_array($match[1], $allowedTables, true)) {
                 continue;
             }
 
             if (preg_match('/^CREATE\s+TABLE\s+`([^`]+)`\s*\(/i', $statement, $match) === 1
-                && in_array($match[1], $tables, true)) {
+                && in_array($match[1], $allowedTables, true)) {
                 continue;
             }
 
             if (preg_match('/^INSERT\s+INTO\s+`([^`]+)`\s+VALUES\s*\(/i', $statement, $match) === 1
-                && in_array($match[1], $tables, true)) {
+                && in_array($match[1], $allowedTables, true)) {
                 continue;
             }
 
             throw new \InvalidArgumentException('Unsupported statement in backup file.');
+        }
+    }
+
+    private function dropRetiredTables(): void
+    {
+        foreach (self::RETIRED_TABLES as $table) {
+            if (Schema::hasTable($table)) {
+                Schema::dropIfExists($table);
+            }
         }
     }
 

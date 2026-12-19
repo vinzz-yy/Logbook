@@ -2,8 +2,9 @@
     $firstRow = method_exists($report['entries'], 'firstItem')
         ? ($report['entries']->firstItem() ?? 1)
         : 1;
-    $currentSort = $filters['sort'] ?? 'date';
-    $currentDirection = $filters['direction'] ?? 'desc';
+    $tableFilters = $filters ?? ($report['filters'] ?? []);
+    $currentSort = $tableFilters['sort'] ?? 'date';
+    $currentDirection = $tableFilters['direction'] ?? 'desc';
     $sortLink = function (string $column) use ($currentSort, $currentDirection) {
         $query = request()->query();
         unset($query['page']);

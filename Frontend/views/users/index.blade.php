@@ -1,5 +1,17 @@
 @extends('layouts.app')
 
+@php
+    $oldEditId = old('edit_user_id');
+    $reopenEdit = $errors->any() && is_scalar($oldEditId) && (string) $oldEditId !== '';
+    $reopenEditId = $reopenEdit ? (string) $oldEditId : '';
+
+    $oldResetId = old('reset_user_id');
+    $reopenReset = $errors->any() && is_scalar($oldResetId) && (string) $oldResetId !== '';
+    $reopenResetId = $reopenReset ? (string) $oldResetId : '';
+    $oldResetName = old('reset_user_name');
+    $reopenResetName = is_scalar($oldResetName) ? (string) $oldResetName : '';
+@endphp
+
 @section('title', 'User Management')
 @section('page_title', 'User Management')
 @section('breadcrumb')
@@ -219,29 +231,30 @@
     <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
-                <form method="POST" id="editUserForm" class="needs-validation" novalidate>
+                <form method="POST" id="editUserForm" action="#" class="needs-validation" novalidate>
                     @csrf
                     @method('PUT')
+                    <input type="hidden" name="edit_user_id" id="editUserId" value="{{ $reopenEditId }}">
                     <div class="modal-header">
                         <div><h5 class="modal-title" id="editUserModalLabel">Edit administrative account</h5><p class="subtitle">Leave the password blank to keep the current one.</p></div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
                         <div class="row g-3">
-                            <div class="col-md-6"><label class="form-label">Full name <span class="req">*</span></label><input type="text" class="form-control" name="name" id="editName" required maxlength="255"></div>
-                            <div class="col-md-6"><label class="form-label">Username <span class="req">*</span></label><input type="text" class="form-control" name="username" id="editUsername" required maxlength="50"></div>
-                            <div class="col-md-6"><label class="form-label">Email address <span class="req">*</span></label><input type="email" class="form-control" name="email" id="editEmail" required maxlength="255"></div>
-                            <div class="col-md-6"><label class="form-label">Contact number</label><input type="text" class="form-control" name="contact_number" id="editContact" maxlength="30"></div>
+                            <div class="col-md-6"><label class="form-label">Full name <span class="req">*</span></label><input type="text" class="form-control" name="name" id="editName" value="{{ $reopenEdit ? old('name') : '' }}" required maxlength="255"></div>
+                            <div class="col-md-6"><label class="form-label">Username <span class="req">*</span></label><input type="text" class="form-control" name="username" id="editUsername" value="{{ $reopenEdit ? old('username') : '' }}" required maxlength="50"></div>
+                            <div class="col-md-6"><label class="form-label">Email address <span class="req">*</span></label><input type="email" class="form-control" name="email" id="editEmail" value="{{ $reopenEdit ? old('email') : '' }}" required maxlength="255"></div>
+                            <div class="col-md-6"><label class="form-label">Contact number</label><input type="text" class="form-control" name="contact_number" id="editContact" value="{{ $reopenEdit ? old('contact_number') : '' }}" maxlength="30"></div>
                             <div class="col-md-6"><label class="form-label">Role <span class="req">*</span></label>
                                 <select class="form-select" name="role" id="editRole" required>
-                                    <option value="admin">Admin</option>
-                                    <option value="super_admin">Super Admin</option>
+                                    <option value="admin" @selected($reopenEdit && old('role') === 'admin')>Admin</option>
+                                    <option value="super_admin" @selected($reopenEdit && old('role') === 'super_admin')>Super Admin</option>
                                 </select>
                             </div>
                             <div class="col-md-6"><label class="form-label">Account status <span class="req">*</span></label>
                                 <select class="form-select" name="status" id="editStatus" required>
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
+                                    <option value="active" @selected($reopenEdit && old('status') === 'active')>Active</option>
+                                    <option value="inactive" @selected($reopenEdit && old('status') === 'inactive')>Inactive</option>
                                 </select>
                             </div>
                             <div class="col-md-6"><label class="form-label">New password</label><input type="password" class="form-control" name="password" minlength="8"><div class="form-text">Minimum 8 characters.</div></div>
@@ -261,10 +274,12 @@
     <div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-labelledby="resetPasswordModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <form method="POST" id="resetPasswordForm" class="needs-validation" novalidate>
+                <form method="POST" id="resetPasswordForm" action="#" class="needs-validation" novalidate>
                     @csrf
+                    <input type="hidden" name="reset_user_id" id="resetUserId" value="{{ $reopenResetId }}">
+                    <input type="hidden" name="reset_user_name" id="resetUserNameValue" value="{{ $reopenResetName }}">
                     <div class="modal-header">
-                        <div><h5 class="modal-title" id="resetPasswordModalLabel">Reset password</h5><p class="subtitle" id="resetUserName">—</p></div>
+                        <div><h5 class="modal-title" id="resetPasswordModalLabel">Reset password</h5><p class="subtitle" id="resetUserName">{{ $reopenResetName !== '' ? $reopenResetName : '—' }}</p></div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -292,11 +307,20 @@
         (function () {
             const editModal = new bootstrap.Modal(document.getElementById('editUserModal'));
             const resetModal = new bootstrap.Modal(document.getElementById('resetPasswordModal'));
+            const editForm = document.getElementById('editUserForm');
+            const resetForm = document.getElementById('resetPasswordForm');
+            const updateUrlTemplate = @json(route('super-admin.users.update', ['user' => '__USER__']));
+            const resetUrlTemplate = @json(route('super-admin.users.password', ['user' => '__USER__']));
+
+            function accountUrl(template, id) {
+                return template.replace('__USER__', encodeURIComponent(String(id)));
+            }
 
             document.querySelectorAll('[data-edit-user]').forEach(function (button) {
                 button.addEventListener('click', function () {
                     const user = JSON.parse(button.dataset.user);
-                    document.getElementById('editUserForm').action = '/super-admin/users/' + user.id;
+                    editForm.action = accountUrl(updateUrlTemplate, user.id);
+                    document.getElementById('editUserId').value = user.id;
                     document.getElementById('editName').value = user.name || '';
                     document.getElementById('editUsername').value = user.username || '';
                     document.getElementById('editEmail').value = user.email || '';
@@ -309,14 +333,24 @@
 
             document.querySelectorAll('[data-reset-user]').forEach(function (button) {
                 button.addEventListener('click', function () {
-                    document.getElementById('resetPasswordForm').action = '/super-admin/users/' + button.dataset.userId + '/password';
-                    document.getElementById('resetUserName').textContent = button.dataset.userName;
+                    resetForm.action = accountUrl(resetUrlTemplate, button.dataset.userId);
+                    document.getElementById('resetUserId').value = button.dataset.userId;
+                    document.getElementById('resetUserNameValue').value = button.dataset.userName || '';
+                    document.getElementById('resetUserName').textContent = button.dataset.userName || '—';
                     resetModal.show();
                 });
             });
 
-            @if ($errors->any() && old('username'))
+            @if ($reopenEdit)
+                editForm.action = accountUrl(updateUrlTemplate, @json($reopenEditId));
+                editModal.show();
+            @elseif ($errors->any() && old('username'))
                 new bootstrap.Modal(document.getElementById('createUserModal')).show();
+            @endif
+
+            @if ($reopenReset)
+                resetForm.action = accountUrl(resetUrlTemplate, @json($reopenResetId));
+                resetModal.show();
             @endif
         })();
     </script>

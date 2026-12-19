@@ -62,9 +62,10 @@ class Client extends Model
     public function getWorkerTypeLabelAttribute(): string
     {
         $labels = [];
+        $workerTypes = is_array($this->worker_types) ? $this->worker_types : [];
 
         foreach (['land_based' => 'Land-based', 'sea_based' => 'Sea-based'] as $value => $label) {
-            if (in_array($value, $this->worker_types ?? [], true)) {
+            if (in_array($value, $workerTypes, true)) {
                 $labels[] = $label;
             }
         }

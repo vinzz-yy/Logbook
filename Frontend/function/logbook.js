@@ -29,6 +29,7 @@
     entryModalEl.dataset.bound = '1';
     const entryModal = new bootstrap.Modal(entryModalEl);
     const detailUrl = entryModalEl.dataset.detailUrl;
+    const printUrl = entryModalEl.dataset.printUrl;
 
     async function openEntry(id) {
       try {
@@ -52,7 +53,7 @@
         text('detailConcerns', data.visit?.concerns);
 
         const printLink = document.getElementById('detailPrint');
-        if (printLink) printLink.href = '/logbook/' + id + '/print';
+        if (printLink && printUrl) printLink.href = printUrl.replace('__ID__', encodeURIComponent(String(id)));
 
         entryModal.show();
       } catch (error) {
@@ -62,7 +63,10 @@
     }
 
     document.querySelectorAll('[data-view-entry]').forEach(function (button) {
-      button.addEventListener('click', () => openEntry(button.dataset.viewEntry));
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        openEntry(button.dataset.viewEntry);
+      });
     });
   }
 

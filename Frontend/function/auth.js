@@ -10,6 +10,10 @@
     username?.focus();
 
     form.addEventListener('submit', function () {
+      // Leave invalid submissions to the validation handler so the button is
+      // not stuck in its spinner state when the browser blocks the submit.
+      if (!form.checkValidity()) return;
+
       const button = form.querySelector('[type="submit"]');
       if (!button) return;
       button.disabled = true;

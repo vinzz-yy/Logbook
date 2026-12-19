@@ -11,6 +11,11 @@
 @endpush
 
 @section('content')
+    @php
+        $exportQuery = request()->query();
+        unset($exportQuery['format']);
+    @endphp
+
     <div class="page-heading">
         <div>
             <h1>Reports</h1>
@@ -23,22 +28,22 @@
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                        <a class="dropdown-item" href="{{ route('reports.export', array_merge(['format' => 'pdf'], request()->query())) }}" data-no-ajax>
+                        <a class="dropdown-item" href="{{ route('reports.export', array_merge($exportQuery, ['format' => 'pdf'])) }}" data-no-ajax>
                             <i class="bi bi-file-earmark-pdf"></i> PDF
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('reports.export', array_merge(['format' => 'xlsx'], request()->query())) }}" data-no-ajax>
+                        <a class="dropdown-item" href="{{ route('reports.export', array_merge($exportQuery, ['format' => 'xlsx'])) }}" data-no-ajax>
                             <i class="bi bi-file-earmark-excel"></i> Excel (XLSX)
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('reports.export', array_merge(['format' => 'csv'], request()->query())) }}" data-no-ajax>
+                        <a class="dropdown-item" href="{{ route('reports.export', array_merge($exportQuery, ['format' => 'csv'])) }}" data-no-ajax>
                             <i class="bi bi-filetype-csv"></i> CSV
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('reports.export', array_merge(['format' => 'docx'], request()->query())) }}" data-no-ajax>
+                        <a class="dropdown-item" href="{{ route('reports.export', array_merge($exportQuery, ['format' => 'docx'])) }}" data-no-ajax>
                             <i class="bi bi-file-earmark-word"></i> Word (DOCX)
                         </a>
                     </li>

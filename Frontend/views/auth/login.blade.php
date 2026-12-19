@@ -109,6 +109,7 @@
 
 <script src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ \App\Support\Asset::url('js/app.js') }}"></script>
+<script src="{{ \App\Support\Asset::url('js/validation.js') }}"></script>
 <script src="{{ \App\Support\Asset::url('js/auth.js') }}"></script>
 </body>
 </html>

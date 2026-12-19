@@ -227,7 +227,8 @@
 
     {{-- Entry detail modal --}}
     <div class="modal fade" id="entryModal" tabindex="-1" aria-labelledby="entryModalLabel" aria-hidden="true"
-         data-detail-url="{{ url('/logbook/__ID__') }}">
+         data-detail-url="{{ route('logbook.show', ['logbook' => '__ID__']) }}"
+         data-print-url="{{ route('logbook.print', ['logbook' => '__ID__']) }}">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">

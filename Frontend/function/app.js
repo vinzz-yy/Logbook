@@ -265,6 +265,9 @@
         oldMain.querySelectorAll('canvas').forEach((canvas) => {
           Chart.getChart(canvas)?.destroy();
         });
+        // Dashboard instances share this registry across navigations. Drop the
+        // stale destroyed instances so a later visit does not dispose them twice.
+        window.__dmwDashboardCharts = {};
       }
       if (window.bootstrap) {
         oldMain.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
