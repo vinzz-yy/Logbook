@@ -89,20 +89,32 @@
                                    placeholder="0917 123 4567" required>
                         </div>
                         <div class="col-12">
-                            <label class="form-label d-block">Worker classification <span class="req">*</span></label>
-                            @php($selectedWorkerTypes = (array) old('worker_types', $client->worker_types ?? []))
-                            <div class="d-flex flex-wrap gap-3 pt-1">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="worker_types[]" id="worker_land_based"
-                                           value="land_based" @checked(in_array('land_based', $selectedWorkerTypes, true))>
-                                    <label class="form-check-label" for="worker_land_based">Land-based</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="worker_types[]" id="worker_sea_based"
-                                           value="sea_based" @checked(in_array('sea_based', $selectedWorkerTypes, true))>
-                                    <label class="form-check-label" for="worker_sea_based">Sea-based</label>
+                            <label class="form-label d-block" id="workerClassificationLabel">Worker classification <span class="req">*</span></label>
+                            @php
+                                $selectedWorkerTypes = (array) old('worker_types', $client->worker_types ?? []);
+                            @endphp
+                            <div class="dropdown worker-dropdown" id="workerClassification">
+                                <button class="form-select worker-dropdown-toggle text-start"
+                                        type="button" id="workerDropdownToggle"
+                                        data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                                        aria-expanded="false" aria-haspopup="true"
+                                        aria-labelledby="workerClassificationLabel workerDropdownLabel">
+                                    <span id="workerDropdownLabel">Select classification</span>
+                                </button>
+                                <div class="dropdown-menu w-100" aria-labelledby="workerClassificationLabel">
+                                    <label class="dropdown-item mb-0" for="worker_land_based">
+                                        <input class="form-check-input" type="checkbox" name="worker_types[]" id="worker_land_based"
+                                               value="land_based" @checked(in_array('land_based', $selectedWorkerTypes, true))>
+                                        <span>Land-based</span>
+                                    </label>
+                                    <label class="dropdown-item mb-0" for="worker_sea_based">
+                                        <input class="form-check-input" type="checkbox" name="worker_types[]" id="worker_sea_based"
+                                               value="sea_based" @checked(in_array('sea_based', $selectedWorkerTypes, true))>
+                                        <span>Sea-based</span>
+                                    </label>
                                 </div>
                             </div>
+                            <div class="invalid-feedback" id="workerTypeFeedback">Select at least one worker classification (Land-based or Sea-based).</div>
                             <div class="form-text">Select one or both, if applicable.</div>
                         </div>
                     </div>
@@ -114,6 +126,34 @@
                         <span class="section-heading">Visit Details</span>
                         <span class="info-pill"><i class="bi bi-geo-alt-fill"></i> Purpose of the visit</span>
                     </div>
+
+                    @php
+                        $normalizeChoice = static fn ($value): string => mb_strtolower(trim((string) $value));
+                        $selectedProvince = (string) old('visit_province', $entry?->visit_province ?? 'La Union');
+                        $selectedMunicipality = (string) old('visit_municipality', $entry?->visit_municipality ?? '');
+                        $selectedBarangay = (string) old('visit_barangay', $entry?->visit_barangay ?? '');
+
+                        $provinceChoices = collect($provinceOptions);
+                        if ($selectedProvince !== '' && ! $provinceChoices->contains(fn ($value) => $normalizeChoice($value) === $normalizeChoice($selectedProvince))) {
+                            $provinceChoices->push($selectedProvince);
+                        }
+
+                        $municipalityChoices = collect($municipalityOptions);
+                        if ($selectedMunicipality !== '' && ! $municipalityChoices->contains(fn ($value) => $normalizeChoice($value) === $normalizeChoice($selectedMunicipality))) {
+                            $municipalityChoices->push($selectedMunicipality);
+                        }
+
+                        $barangayChoices = collect($barangayMap)->first(
+                            fn ($values, $municipality) => $normalizeChoice($municipality) === $normalizeChoice($selectedMunicipality)
+                        );
+                        $barangayChoices = collect(is_array($barangayChoices) ? $barangayChoices : [])
+                            ->map(fn ($value) => trim((string) $value))
+                            ->filter()
+                            ->values();
+                        if ($selectedBarangay !== '' && ! $barangayChoices->contains(fn ($value) => $normalizeChoice($value) === $normalizeChoice($selectedBarangay))) {
+                            $barangayChoices->push($selectedBarangay);
+                        }
+                    @endphp
 
                     <div class="row g-3">
                         <div class="col-md-4">
@@ -137,32 +177,30 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label" for="visit_province">Province <span class="req">*</span></label>
-                            <input type="text" class="form-control" id="visit_province" name="visit_province"
-                                   value="{{ old('visit_province', $entry?->visit_province ?? 'La Union') }}"
-                                   list="provinceOptions" maxlength="120" placeholder="Select or type" required>
-                            <datalist id="provinceOptions">
-                                @foreach ($provinceOptions as $province)
-                                    <option value="{{ $province }}">
+                            <select class="form-select" id="visit_province" name="visit_province" required>
+                                <option value="">Select province</option>
+                                @foreach ($provinceChoices as $province)
+                                    <option value="{{ $province }}" @selected($normalizeChoice($province) === $normalizeChoice($selectedProvince))>{{ $province }}</option>
                                 @endforeach
-                            </datalist>
+                            </select>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label" for="visit_municipality">Municipality <span class="req">*</span></label>
-                            <input type="text" class="form-control" id="visit_municipality" name="visit_municipality"
-                                   value="{{ old('visit_municipality', $entry?->visit_municipality ?? '') }}"
-                                   list="municipalityOptions" maxlength="120" placeholder="Select or type" required>
-                            <datalist id="municipalityOptions">
-                                @foreach ($municipalityOptions as $municipality)
-                                    <option value="{{ $municipality }}">
+                            <select class="form-select" id="visit_municipality" name="visit_municipality" required>
+                                <option value="">Select municipality</option>
+                                @foreach ($municipalityChoices as $municipality)
+                                    <option value="{{ $municipality }}" @selected($normalizeChoice($municipality) === $normalizeChoice($selectedMunicipality))>{{ $municipality }}</option>
                                 @endforeach
-                            </datalist>
+                            </select>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label" for="visit_barangay">Barangay <span class="req">*</span></label>
-                            <input type="text" class="form-control" id="visit_barangay" name="visit_barangay"
-                                   value="{{ old('visit_barangay', $entry?->visit_barangay ?? '') }}"
-                                   list="barangayOptions" maxlength="120" placeholder="Select or type" required>
-                            <datalist id="barangayOptions"></datalist>
+                            <select class="form-select" id="visit_barangay" name="visit_barangay" required>
+                                <option value="">{{ $barangayChoices->isEmpty() ? 'Select municipality first' : 'Select barangay' }}</option>
+                                @foreach ($barangayChoices as $barangay)
+                                    <option value="{{ $barangay }}" @selected($normalizeChoice($barangay) === $normalizeChoice($selectedBarangay))>{{ $barangay }}</option>
+                                @endforeach
+                            </select>
                         </div>
 
                         <div class="col-md-4">

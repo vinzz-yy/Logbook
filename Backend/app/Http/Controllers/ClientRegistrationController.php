@@ -221,9 +221,33 @@ class ClientRegistrationController extends Controller
             ->get()
             ->each(fn ($row) => $mergeHistoricalBarangay($row->municipality, $row->barangay));
 
+        $historicalProvinces = Client::query()
+            ->whereNotNull('province')
+            ->where('province', '<>', '')
+            ->distinct()
+            ->pluck('province')
+            ->concat(
+                LogbookEntry::query()
+                    ->whereNotNull('visit_province')
+                    ->where('visit_province', '<>', '')
+                    ->distinct()
+                    ->pluck('visit_province')
+            )
+            ->map(fn ($value) => trim((string) $value))
+            ->filter()
+            ->sort()
+            ->values();
+
+        $provinceOptions = collect([
+            'La Union', 'Ilocos Sur', 'Ilocos Norte', 'Pangasinan', 'Abra', 'Benguet', 'Mountain Province',
+        ])
+            ->merge($historicalProvinces)
+            ->unique(fn ($value) => mb_strtolower((string) $value))
+            ->values();
+
         return [
             'purposes' => VisitPurpose::active()->orderBy('sort_order')->orderBy('purpose_name')->get(),
-            'provinceOptions' => ['La Union', 'Ilocos Sur', 'Ilocos Norte', 'Pangasinan', 'Abra', 'Benguet', 'Mountain Province'],
+            'provinceOptions' => $provinceOptions,
             'municipalityOptions' => $municipalities,
             'barangayMap' => $barangayMap,
         ];

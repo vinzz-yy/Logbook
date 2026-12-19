@@ -17,8 +17,17 @@
       form.classList.add('was-validated');
 
       const firstInvalid = form.querySelector(':invalid');
-      firstInvalid?.focus();
-      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (firstInvalid) {
+        const dropdown = firstInvalid.closest('.dropdown');
+        const hiddenInDropdown = dropdown && firstInvalid.getClientRects().length === 0;
+        const focusTarget = hiddenInDropdown
+          ? dropdown.querySelector('[data-bs-toggle="dropdown"]')
+          : firstInvalid;
+        const scrollTarget = hiddenInDropdown ? dropdown : firstInvalid;
+
+        focusTarget?.focus();
+        scrollTarget?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       return;
     }
 

@@ -31,18 +31,40 @@
   }
 
   function initWorkerClassification() {
-    const boxes = document.querySelectorAll('input[name="worker_types[]"]');
+    const boxes = Array.from(document.querySelectorAll('input[name="worker_types[]"]'));
     if (!boxes.length) return;
 
     const form = boxes[0].closest('form');
     if (!form || form.dataset.workerTypesBound === '1') return;
     form.dataset.workerTypesBound = '1';
 
+    const wrapper = document.getElementById('workerClassification');
+    const toggle = document.getElementById('workerDropdownToggle');
+    const summary = document.getElementById('workerDropdownLabel');
+    const placeholder = 'Select classification';
+
+    const labelFor = function (box) {
+      return box.closest('label')?.querySelector('span')?.textContent.trim() || box.value;
+    };
+
     const updateValidity = function () {
-      const selected = Array.from(boxes).some(function (box) { return box.checked; });
+      const selected = boxes.filter(function (box) { return box.checked; });
+      const message = selected.length
+        ? ''
+        : 'Select at least one worker classification (Land-based or Sea-based).';
+
       boxes.forEach(function (box) {
-        box.setCustomValidity(selected ? '' : 'Select at least one worker classification (Land-based or Sea-based).');
+        box.setCustomValidity(message);
       });
+
+      if (summary) {
+        summary.textContent = selected.length
+          ? selected.map(labelFor).join(', ')
+          : placeholder;
+      }
+
+      toggle?.classList.toggle('is-placeholder', selected.length === 0);
+      wrapper?.classList.toggle('is-invalid', selected.length === 0);
     };
 
     boxes.forEach(function (box) {
@@ -72,9 +94,8 @@
 
     const municipality = document.getElementById('visit_municipality');
     const barangay = document.getElementById('visit_barangay');
-    const barangayList = document.getElementById('barangayOptions');
 
-    if (municipality && barangayList && municipality.dataset.barangayBound !== '1') {
+    if (municipality && barangay && municipality.dataset.barangayBound !== '1') {
       municipality.dataset.barangayBound = '1';
       const mapping = window.DMW_BARANGAYS || {};
       const lookup = {};
@@ -83,32 +104,52 @@
         lookup[key.trim().toLowerCase()] = Array.isArray(mapping[key]) ? mapping[key] : [];
       });
 
-      const refreshBarangays = function (clearInvalid) {
-        const values = lookup[municipality.value.trim().toLowerCase()] || [];
-        barangayList.replaceChildren();
+      const normalize = function (value) {
+        return String(value || '').trim().toLowerCase();
+      };
+
+      const renderBarangays = function (selected, preserveUnknown) {
+        const values = lookup[normalize(municipality.value)] || [];
+        const rawCurrent = String(selected || '').trim();
+        const current = normalize(rawCurrent);
+        let matched = false;
+
+        barangay.replaceChildren();
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = values.length ? 'Select barangay' : 'Select municipality first';
+        barangay.appendChild(placeholder);
 
         values.forEach(function (value) {
           const option = document.createElement('option');
           option.value = value;
-          barangayList.appendChild(option);
+          option.textContent = value;
+          if (current && normalize(value) === current) {
+            option.selected = true;
+            matched = true;
+          }
+          barangay.appendChild(option);
         });
 
-        if (clearInvalid && barangay && barangay.value) {
-          const current = barangay.value.trim().toLowerCase();
-          const stillValid = values.some(function (value) {
-            return value.trim().toLowerCase() === current;
-          });
-          if (!stillValid) barangay.value = '';
+        if (current && !matched && preserveUnknown) {
+          const fallback = document.createElement('option');
+          fallback.value = rawCurrent;
+          fallback.textContent = rawCurrent;
+          fallback.selected = true;
+          barangay.appendChild(fallback);
+          matched = true;
+        }
+
+        if (!matched) {
+          barangay.value = '';
         }
       };
 
-      municipality.addEventListener('input', function () {
-        refreshBarangays(false);
-      });
+      renderBarangays(barangay.value, true);
       municipality.addEventListener('change', function () {
-        refreshBarangays(true);
+        renderBarangays('', false);
       });
-      refreshBarangays(false);
     }
   }
 

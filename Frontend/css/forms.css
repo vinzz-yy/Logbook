@@ -219,6 +219,22 @@
 .client-body .form-control::placeholder { color: #94a3b8; }
 .client-body .form-check-label { font-size: 0.82rem; color: #475569; }
 
+.worker-dropdown-toggle {
+  width: 100%;
+  text-align: left;
+  padding-right: 2.25rem !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.worker-dropdown-toggle.is-placeholder { color: #94a3b8; }
+.worker-dropdown .dropdown-menu { width: 100%; min-width: 100%; padding: 0.35rem; }
+.worker-dropdown .dropdown-item { cursor: pointer; border-radius: 6px; padding: 0.5rem 0.65rem; }
+.worker-dropdown .dropdown-item:active { background: var(--dmw-blue); color: #fff; }
+.worker-dropdown .form-check-input { margin-top: 0; flex: 0 0 auto; cursor: pointer; }
+.was-validated .worker-dropdown.is-invalid .worker-dropdown-toggle { border-color: #dc3545; }
+.was-validated .worker-dropdown.is-invalid + .invalid-feedback { display: block; }
+
 .privacy-box {
   background: #f8fafc;
   border: 1px solid var(--border);

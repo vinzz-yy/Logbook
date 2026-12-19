@@ -112,6 +112,55 @@ class CleanupRegressionTest extends TestCase
         $page->assertSee('value="not-an-email"', false);
     }
 
+    public function test_registration_uses_worker_dropdown_and_location_selects(): void
+    {
+        $response = $this->get(route('register'));
+
+        $response->assertOk();
+        $response->assertSee('id="workerDropdownToggle"', false);
+        $response->assertSee('data-bs-auto-close="outside"', false);
+        $response->assertSee('id="worker_land_based"', false);
+        $response->assertSee('id="worker_sea_based"', false);
+        $response->assertSee('<select class="form-select" id="visit_purpose_id" name="visit_purpose_id" required>', false);
+        $response->assertSee('<select class="form-select" id="visit_province" name="visit_province" required>', false);
+        $response->assertSee('<select class="form-select" id="visit_municipality" name="visit_municipality" required>', false);
+        $response->assertSee('<select class="form-select" id="visit_barangay" name="visit_barangay" required>', false);
+        $response->assertDontSee('list="provinceOptions"', false);
+        $response->assertDontSee('list="municipalityOptions"', false);
+        $response->assertDontSee('list="barangayOptions"', false);
+    }
+
+    public function test_edit_form_preserves_saved_location_selections(): void
+    {
+        $entry = LogbookEntry::query()
+            ->whereNotNull('visit_province')
+            ->whereNotNull('visit_municipality')
+            ->whereNotNull('visit_barangay')
+            ->first();
+
+        $this->assertNotNull($entry, 'Expected at least one seeded logbook entry with location data.');
+
+        $response = $this->withSession([
+            'logbook_access.'.$entry->reference_number => true,
+        ])->get(route('register.edit', $entry->reference_number));
+
+        $response->assertOk();
+        $html = $response->getContent();
+
+        $savedValues = [
+            'visit_province' => $entry->visit_province,
+            'visit_municipality' => $entry->visit_municipality,
+            'visit_barangay' => $entry->visit_barangay,
+        ];
+
+        foreach ($savedValues as $field => $value) {
+            $pattern = '/<select[^>]*id="'.preg_quote($field, '/').'"[^>]*>.*?'
+                .'<option value="'.preg_quote(e($value), '/').'"\s+selected>/s';
+
+            $this->assertMatchesRegularExpression($pattern, $html, "Expected {$field} to keep its saved selection on edit.");
+        }
+    }
+
     public function test_throttle_limits_are_isolated_per_route(): void
     {
         Cache::flush();
