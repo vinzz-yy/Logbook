@@ -157,9 +157,18 @@ class ClientRegistrationService
                 ? $this->titleCase($data['other_purpose'])
                 : null,
             'visit_province' => trim($data['visit_province']),
-            'visit_municipality' => trim($data['visit_municipality']),
+            'visit_municipality' => $this->normalizeMunicipality($data['visit_municipality']),
             'visit_barangay' => trim($data['visit_barangay']),
         ];
+    }
+
+    private function normalizeMunicipality(string $municipality): string
+    {
+        $municipality = trim($municipality);
+
+        return in_array(mb_strtolower($municipality), ['san fernando', 'san fernando city'], true)
+            ? 'San Fernando City'
+            : $municipality;
     }
 
     private function normalizeContact(string $contact): string

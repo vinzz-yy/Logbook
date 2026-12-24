@@ -131,8 +131,16 @@
                     @php
                         $normalizeChoice = static fn ($value): string => mb_strtolower(trim((string) $value));
                         $selectedProvince = (string) old('visit_province', $entry?->visit_province ?? 'La Union');
-                        $selectedMunicipality = (string) old('visit_municipality', $entry?->visit_municipality ?? '');
+                        $selectedMunicipality = trim((string) old('visit_municipality', $entry?->visit_municipality ?? ''));
                         $selectedBarangay = (string) old('visit_barangay', $entry?->visit_barangay ?? '');
+
+                        if (in_array($normalizeChoice($selectedMunicipality), ['san fernando', 'san fernando city'], true)) {
+                            $selectedMunicipality = 'San Fernando City';
+                        }
+
+                        if (in_array($normalizeChoice($selectedMunicipality), ['la trinidad', 'baguio', 'baguio city'], true)) {
+                            $selectedMunicipality = '';
+                        }
 
                         $provinceChoices = collect($provinceOptions);
                         if ($selectedProvince !== '' && ! $provinceChoices->contains(fn ($value) => $normalizeChoice($value) === $normalizeChoice($selectedProvince))) {
@@ -151,7 +159,7 @@
                             ->map(fn ($value) => trim((string) $value))
                             ->filter()
                             ->values();
-                        if ($selectedBarangay !== '' && ! $barangayChoices->contains(fn ($value) => $normalizeChoice($value) === $normalizeChoice($selectedBarangay))) {
+                        if ($selectedMunicipality !== '' && $selectedBarangay !== '' && ! $barangayChoices->contains(fn ($value) => $normalizeChoice($value) === $normalizeChoice($selectedBarangay))) {
                             $barangayChoices->push($selectedBarangay);
                         }
                     @endphp

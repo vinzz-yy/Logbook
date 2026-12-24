@@ -164,8 +164,8 @@ class CleanupRegressionTest extends TestCase
             'visit_purpose_id' => $purpose->id,
             'other_purpose' => 'ATTEND SEMINAR',
             'visit_province' => 'La Union',
-            'visit_municipality' => 'Agoo',
-            'visit_barangay' => 'Ambitacay',
+            'visit_municipality' => 'san fernando',
+            'visit_barangay' => 'Barangay 3',
             'privacy' => '1',
         ]);
 
@@ -181,6 +181,21 @@ class CleanupRegressionTest extends TestCase
 
         $entry = LogbookEntry::where('client_id', $client->id)->latest('id')->firstOrFail();
         $this->assertSame('Attend Seminar', $entry->other_purpose);
+        $this->assertSame('San Fernando City', $entry->visit_municipality);
+    }
+
+    public function test_municipality_options_exclude_la_trinidad_and_baguio_and_canonicalize_san_fernando(): void
+    {
+        $response = $this->get(route('register'));
+
+        $response->assertOk();
+        $html = $response->getContent();
+
+        $this->assertStringContainsString('<option value="San Fernando City"', $html);
+        $this->assertStringNotContainsString('<option value="san fernando"', $html);
+        $this->assertStringNotContainsString('La Trinidad', $html);
+        $this->assertStringNotContainsString('Baguio', $html);
+        $this->assertStringContainsString('"San Fernando City":[', $html);
     }
 
     public function test_edit_form_preserves_saved_location_selections(): void

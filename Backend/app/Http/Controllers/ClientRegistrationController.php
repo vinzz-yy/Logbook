@@ -149,6 +149,20 @@ class ClientRegistrationController extends Controller
     private function formOptions(): array
     {
         $directory = collect(config('la_union.municipalities', []));
+        $isExcludedMunicipality = static fn ($value): bool => in_array(
+            mb_strtolower(trim((string) $value)),
+            ['la trinidad', 'baguio', 'baguio city'],
+            true
+        );
+        $canonicalMunicipality = static function ($value): string {
+            $value = trim((string) $value);
+
+            if (in_array(mb_strtolower($value), ['san fernando', 'san fernando city'], true)) {
+                return 'San Fernando City';
+            }
+
+            return $value;
+        };
 
         $historicalMunicipalities = Client::query()
             ->whereNotNull('municipality')
@@ -165,7 +179,8 @@ class ClientRegistrationController extends Controller
 
         $municipalities = $historicalMunicipalities
             ->merge($directory->keys())
-            ->map(fn ($value) => trim((string) $value))
+            ->map($canonicalMunicipality)
+            ->reject(fn ($value) => $isExcludedMunicipality($value))
             ->filter()
             ->unique(fn ($value) => mb_strtolower($value))
             ->sort()
@@ -177,11 +192,16 @@ class ClientRegistrationController extends Controller
             fn ($rows) => collect($rows)->map(fn ($value) => trim((string) $value))->filter()->values()
         );
 
-        $mergeHistoricalBarangay = function ($municipality, $barangay) use ($barangayMap) {
+        $mergeHistoricalBarangay = function ($municipality, $barangay) use ($barangayMap, $isExcludedMunicipality) {
             $municipality = trim((string) $municipality);
             $barangay = trim((string) $barangay);
 
-            if ($municipality === '' || $barangay === '') {
+            if (
+                $municipality === ''
+                || $barangay === ''
+                || $isExcludedMunicipality($municipality)
+                || mb_strtolower($municipality) === 'san fernando'
+            ) {
                 return;
             }
 
