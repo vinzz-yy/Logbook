@@ -19,8 +19,12 @@
 .search-input i { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem; }
 .search-input .form-control { padding-left: 2rem; }
 
-.ref-cell { display: flex; flex-direction: column; gap: 2px; }
+.ref-cell { display: flex; flex-direction: row; align-items: center; gap: 0.35rem; white-space: nowrap; }
 .ref-cell .time { font-size: 0.68rem; color: var(--muted); }
+
+/* Keep every logbook row on a single line; the table wrapper scrolls horizontally. */
+.logbook-table th,
+.logbook-table td { white-space: nowrap; }
 
 /* Keep the actions menu reachable while the table scrolls horizontally. */
 .logbook-table th:last-child,

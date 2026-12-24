@@ -22,25 +22,30 @@
       ].join('-');
     }
 
-    function syncDateState() {
-      if (!start || !end || !type) return;
-      const allRecords = type.value === 'all';
-      start.disabled = allRecords;
-      end.disabled = allRecords;
+    function syncDateBounds() {
+      if (!start || !end) return;
+
+      start.disabled = false;
+      end.disabled = false;
+
+      if (start.value) {
+        end.min = start.value;
+        if (end.value && end.value < start.value) end.value = start.value;
+      } else {
+        end.removeAttribute('min');
+      }
     }
 
-    start?.addEventListener('change', function () {
-      if (end && start.value) end.min = start.value;
-    });
+    start?.addEventListener('change', syncDateBounds);
+    end?.addEventListener('change', syncDateBounds);
 
-    const initialAll = type?.value === 'all';
     const initialStart = start?.value;
     const initialEnd = end?.value;
     let previousType = type?.value;
 
     type?.addEventListener('change', function () {
       if (start && end && ['daily', 'weekly', 'monthly', 'yearly'].includes(type.value)) {
-        const stillAllBounds = initialAll && start.value === initialStart && end.value === initialEnd;
+        const stillAllBounds = initialStart === start.value && initialEnd === end.value;
 
         if (previousType === 'all' || stillAllBounds || !start.value || !end.value) {
           start.value = todayValue();
@@ -52,9 +57,9 @@
       }
 
       previousType = type.value;
-      syncDateState();
+      syncDateBounds();
     });
-    syncDateState();
+    syncDateBounds();
 
     filterForm.querySelectorAll('[data-auto-submit]').forEach(function (select) {
       select.addEventListener('change', function () {

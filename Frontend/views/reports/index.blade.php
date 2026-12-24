@@ -70,14 +70,12 @@
                     <div class="filter-field filter-field-sm">
                         <label class="form-label" for="reportStart">Start date</label>
                         <input type="date" class="form-control" id="reportStart" name="start"
-                               value="{{ old('start', $report['start']->toDateString()) }}"
-                               @disabled(($filters['type'] ?? 'all') === 'all')>
+                               value="{{ old('start', $report['start']->toDateString()) }}">
                     </div>
                     <div class="filter-field filter-field-sm">
                         <label class="form-label" for="reportEnd">End date</label>
                         <input type="date" class="form-control" id="reportEnd" name="end"
-                               value="{{ old('end', $report['end']->toDateString()) }}"
-                               @disabled(($filters['type'] ?? 'all') === 'all')>
+                               value="{{ old('end', $report['end']->toDateString()) }}">
                     </div>
                     <div class="filter-field">
                         <label class="form-label" for="purpose">Purpose of visit</label>

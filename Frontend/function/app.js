@@ -99,7 +99,7 @@
 
       if (accept) {
         accept.textContent = form.dataset.confirmAccept || 'Confirm';
-        accept.className = 'btn btn-sm ' + (form.dataset.confirmTone === 'primary' ? 'btn-dmw' : 'btn-danger');
+        accept.className = 'btn ' + (form.dataset.confirmTone === 'primary' ? 'btn-dmw' : 'btn-danger');
       }
       if (cancel) cancel.textContent = form.dataset.confirmCancel || 'Cancel';
 

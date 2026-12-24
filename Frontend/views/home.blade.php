@@ -31,7 +31,7 @@
             <div class="row g-3 welcome-steps">
                 @foreach ([
                     ['icon' => 'bi-person-fill', 'title' => '1. Enter your Personal Information', 'text' => 'Provide your personal information and visit details on the digital form.'],
-                    ['icon' => 'bi-save-fill', 'title' => '2. Click SAVE and Confirm', 'text' => 'Your record is saved only after you confirm the save dialog.'],
+                    ['icon' => 'bi-save-fill', 'title' => '2. Click Save Logbook and Confirm', 'text' => 'Your record is saved only after you confirm the save dialog.'],
                     ['icon' => 'bi-check-lg', 'title' => '3. Review your saved entry', 'text' => 'Confirm the save dialog. Your entry is saved immediately and shown on the confirmation page.'],
                 ] as $step)
                     <div class="col-md-4">

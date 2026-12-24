@@ -231,13 +231,41 @@ class CleanupRegressionTest extends TestCase
         $response = $this->get(route('register'));
 
         $response->assertOk();
+        $response->assertSee('data-confirm-title="Save Logbook"', false);
+        $response->assertSee('data-confirm-accept="SAVE LOGBOOK"', false);
+        $response->assertSee('Save Logbook');
         $response->assertSee('id="validationModal"', false);
+        $response->assertSee('modal-header-dmw', false);
         $response->assertSee('The contact number is invalid. It must not exceed 11 digits.');
         $response->assertSee('Age is invalid. Enter an age from 0 to 120.');
 
         $html = $response->getContent();
         $this->assertMatchesRegularExpression('/<input[^>]*id="visit_date_display"[^>]*\bdisabled\b[^>]*>/s', $html);
         $this->assertMatchesRegularExpression('/<input[^>]*id="visit_time_display"[^>]*\bdisabled\b[^>]*>/s', $html);
+    }
+
+    public function test_report_date_filters_are_editable_and_filter_all_records(): void
+    {
+        $superadmin = User::where('role', 'super_admin')->firstOrFail();
+
+        $response = $this->actingAs($superadmin)->get(route('reports.index', [
+            'type' => 'all',
+            'start' => '2026-12-01',
+            'end' => '2026-12-24',
+        ]));
+
+        $response->assertOk();
+        $html = $response->getContent();
+
+        foreach (['reportStart', 'reportEnd'] as $id) {
+            $this->assertMatchesRegularExpression('/<input[^>]*id="'.$id.'"[^>]*>/s', $html);
+
+            preg_match('/<input[^>]*id="'.$id.'"[^>]*>/s', $html, $match);
+            $this->assertStringNotContainsString('disabled', $match[0]);
+        }
+
+        $response->assertSee('value="2026-12-01"', false);
+        $response->assertSee('value="2026-12-24"', false);
     }
 
     public function test_san_fernando_labels_use_san_fernando_city(): void

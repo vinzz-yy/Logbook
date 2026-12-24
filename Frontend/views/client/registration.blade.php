@@ -11,7 +11,7 @@
                 <p>
                     {{ $editing
                         ? 'Update your personal information and visit details for this logbook record.'
-                        : 'Fill out your personal information and visit details below. Your record is saved only after you click SAVE and confirm the details.' }}
+                        : 'Fill out your personal information and visit details below. Your record is saved only after you click Save Logbook and confirm the details.' }}
                 </p>
             </div>
         </div>
@@ -22,11 +22,11 @@
                   class="needs-validation"
                   novalidate
                   data-capitalize-text
-                  data-confirm-title="{{ $editing ? 'Save changes to your logbook record' : 'Save Personal Logbook entry' }}"
+                  data-confirm-title="Save Logbook"
                   data-confirm="{{ $editing
                         ? 'Do you want to save the changes to your personal information and visit details?'
                         : 'Do you want to save this logbook entry with your personal information and visit details?' }}"
-                  data-confirm-accept="CONFIRM SAVE"
+                  data-confirm-accept="SAVE LOGBOOK"
                   data-confirm-cancel="CANCEL"
                   data-confirm-tone="primary">
                 @csrf
@@ -253,7 +253,7 @@
                         {{ $editing ? 'Back to my record' : 'Back to home' }}
                     </a>
                     <button type="submit" class="btn btn-dmw btn-lg">
-                        <i class="bi bi-save me-1"></i> SAVE
+                        <i class="bi bi-save me-1"></i> Save Logbook
                     </button>
                 </div>
             </form>
