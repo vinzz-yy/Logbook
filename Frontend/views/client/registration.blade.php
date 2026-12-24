@@ -21,6 +21,7 @@
                   action="{{ $editing ? route('register.update', $entry->reference_number) : route('register.store') }}"
                   class="needs-validation"
                   novalidate
+                  data-capitalize-text
                   data-confirm-title="{{ $editing ? 'Save changes to your logbook record' : 'Save Personal Logbook entry' }}"
                   data-confirm="{{ $editing
                         ? 'Do you want to save the changes to your personal information and visit details?'

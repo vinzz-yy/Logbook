@@ -30,6 +30,51 @@
     }, 1000);
   }
 
+  function initTextCapitalization() {
+    const form = document.querySelector('form[data-capitalize-text]');
+    if (!form || form.dataset.capitalizationBound === '1') return;
+    form.dataset.capitalizationBound = '1';
+
+    const fields = Array.from(form.querySelectorAll('input[type="text"]'))
+      .filter(function (field) { return !field.readOnly && !field.disabled; });
+
+    const formatText = function (value) {
+      return String(value || '')
+        .toLowerCase()
+        .replace(/(^|[\s'’\-])(\p{L})/gu, function (_, prefix, letter) {
+          return prefix + letter.toUpperCase();
+        });
+    };
+
+    const formatField = function (field) {
+      const formatted = formatText(field.value);
+      if (formatted === field.value) return;
+
+      const start = field.selectionStart;
+      const end = field.selectionEnd;
+      field.value = formatted;
+
+      if (document.activeElement === field && typeof field.setSelectionRange === 'function') {
+        const length = formatted.length;
+        field.setSelectionRange(Math.min(start ?? length, length), Math.min(end ?? length, length));
+      }
+    };
+
+    fields.forEach(function (field) {
+      formatField(field);
+      field.addEventListener('input', function (event) {
+        if (event.isComposing) return;
+        formatField(field);
+      });
+      field.addEventListener('compositionend', function () {
+        formatField(field);
+      });
+      field.addEventListener('blur', function () {
+        formatField(field);
+      });
+    });
+  }
+
   function initWorkerClassification() {
     const boxes = Array.from(document.querySelectorAll('input[name="worker_types[]"]'));
     if (!boxes.length) return;
@@ -155,6 +200,7 @@
 
   function initClientPage() {
     initKioskCountdown();
+    initTextCapitalization();
     initVisitDetails();
     initWorkerClassification();
   }

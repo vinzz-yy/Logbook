@@ -107,15 +107,33 @@ class ClientRegistrationService
     private function clientAttributes(array $data): array
     {
         return [
-            'first_name' => trim($data['first_name']),
-            'middle_name' => filled($data['middle_name'] ?? null) ? trim($data['middle_name']) : null,
-            'last_name' => trim($data['last_name']),
+            'first_name' => $this->titleCase($data['first_name']),
+            'middle_name' => filled($data['middle_name'] ?? null) ? $this->titleCase($data['middle_name']) : null,
+            'last_name' => $this->titleCase($data['last_name']),
             'suffix' => filled($data['suffix'] ?? null) ? trim($data['suffix']) : null,
             'sex' => $data['sex'] ?? null,
             'age' => $data['age'] ?? null,
             'contact_number' => $this->normalizeContact($data['contact_number']),
             'worker_types' => $this->normalizeWorkerTypes($data['worker_types'] ?? []),
         ];
+    }
+
+    private function titleCase(?string $value): string
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return '';
+        }
+
+        $lower = mb_strtolower($value, 'UTF-8');
+        $formatted = preg_replace_callback(
+            '/(^|[\s\'’\-])(\p{L})/u',
+            fn (array $matches): string => $matches[1].mb_strtoupper($matches[2], 'UTF-8'),
+            $lower
+        );
+
+        return $formatted ?? $lower;
     }
 
     private function normalizeWorkerTypes(mixed $types): array
@@ -136,7 +154,7 @@ class ClientRegistrationService
         return [
             'visit_purpose_id' => $data['visit_purpose_id'],
             'other_purpose' => $purpose?->purpose_name === 'Other' && filled($data['other_purpose'] ?? null)
-                ? trim($data['other_purpose'])
+                ? $this->titleCase($data['other_purpose'])
                 : null,
             'visit_province' => trim($data['visit_province']),
             'visit_municipality' => trim($data['visit_municipality']),

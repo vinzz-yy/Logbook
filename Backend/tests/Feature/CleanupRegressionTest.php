@@ -6,6 +6,7 @@ use App\Http\Controllers\SystemSettingController;
 use App\Models\Client;
 use App\Models\LogbookEntry;
 use App\Models\User;
+use App\Models\VisitPurpose;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -129,6 +130,7 @@ class CleanupRegressionTest extends TestCase
         $response = $this->get(route('register'));
 
         $response->assertOk();
+        $response->assertSee('data-capitalize-text', false);
         $response->assertSee('id="workerDropdownToggle"', false);
         $response->assertSee('data-bs-auto-close="outside"', false);
         $response->assertSee('id="worker_land_based"', false);
@@ -140,6 +142,45 @@ class CleanupRegressionTest extends TestCase
         $response->assertDontSee('list="provinceOptions"', false);
         $response->assertDontSee('list="municipalityOptions"', false);
         $response->assertDontSee('list="barangayOptions"', false);
+    }
+
+    public function test_registration_title_cases_text_values_before_saving(): void
+    {
+        $purpose = VisitPurpose::where('purpose_name', 'Other')->first();
+        $this->assertNotNull($purpose, 'Expected an Other purpose option.');
+
+        $token = bin2hex(random_bytes(3));
+        $contact = '0917'.str_pad((string) random_int(0, 9999999), 7, '0', STR_PAD_LEFT);
+
+        $response = $this->post(route('register.store'), [
+            'first_name' => 'vince'.$token,
+            'middle_name' => "o'connor",
+            'last_name' => 'DELA CRUZ '.$token,
+            'suffix' => '',
+            'sex' => 'male',
+            'age' => '30',
+            'contact_number' => $contact,
+            'worker_types' => ['land_based', 'sea_based'],
+            'visit_purpose_id' => $purpose->id,
+            'other_purpose' => 'ATTEND SEMINAR',
+            'visit_province' => 'La Union',
+            'visit_municipality' => 'Agoo',
+            'visit_barangay' => 'Ambitacay',
+            'privacy' => '1',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+
+        $client = Client::query()
+            ->where('first_name', 'Vince'.$token)
+            ->where('last_name', 'Dela Cruz '.$token)
+            ->first();
+
+        $this->assertNotNull($client);
+        $this->assertSame("O'Connor", $client->middle_name);
+
+        $entry = LogbookEntry::where('client_id', $client->id)->latest('id')->firstOrFail();
+        $this->assertSame('Attend Seminar', $entry->other_purpose);
     }
 
     public function test_edit_form_preserves_saved_location_selections(): void
