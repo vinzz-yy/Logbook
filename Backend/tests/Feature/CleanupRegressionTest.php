@@ -7,9 +7,11 @@ use App\Models\Client;
 use App\Models\LogbookEntry;
 use App\Models\User;
 use App\Models\VisitPurpose;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CleanupRegressionTest extends TestCase
@@ -242,6 +244,26 @@ class CleanupRegressionTest extends TestCase
         $html = $response->getContent();
         $this->assertMatchesRegularExpression('/<input[^>]*id="visit_date_display"[^>]*\bdisabled\b[^>]*>/s', $html);
         $this->assertMatchesRegularExpression('/<input[^>]*id="visit_time_display"[^>]*\bdisabled\b[^>]*>/s', $html);
+    }
+
+    public function test_backup_history_displays_creation_time_in_app_timezone(): void
+    {
+        Storage::fake('local');
+
+        $createdAt = Carbon::parse('2026-12-24 10:00:23', 'Asia/Manila');
+        $path = Storage::disk('local')->path('backups/test-backup.sql');
+        Storage::disk('local')->put('backups/test-backup.sql', '-- test backup');
+        touch($path, $createdAt->timestamp);
+
+        $this->assertSame($createdAt->timestamp, Storage::disk('local')->lastModified('backups/test-backup.sql'));
+
+        $superadmin = User::where('role', 'super_admin')->firstOrFail();
+        $response = $this->actingAs($superadmin)->get(route('super-admin.settings.index'));
+
+        $response->assertOk();
+        $response->assertSee('test-backup.sql');
+        $response->assertSee('Dec 24, 2026 10:00 AM');
+        $response->assertDontSee('Dec 24, 2026 2:00 AM');
     }
 
     public function test_report_date_filters_are_editable_and_filter_all_records(): void

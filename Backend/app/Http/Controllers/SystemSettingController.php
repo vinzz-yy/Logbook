@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -35,11 +36,16 @@ class SystemSettingController extends Controller
     {
         $backups = collect(Storage::disk('local')->files('backups'))
             ->filter(fn (string $file) => str_ends_with($file, '.sql'))
-            ->map(fn (string $file) => [
-                'name' => basename($file),
-                'size' => Storage::disk('local')->size($file),
-                'modified' => Storage::disk('local')->lastModified($file),
-            ])
+            ->map(function (string $file) {
+                $modified = Storage::disk('local')->lastModified($file);
+
+                return [
+                    'name' => basename($file),
+                    'size' => Storage::disk('local')->size($file),
+                    'modified' => $modified,
+                    'created_at' => Carbon::createFromTimestamp($modified, config('app.timezone')),
+                ];
+            })
             ->sortByDesc('modified')
             ->values();
 

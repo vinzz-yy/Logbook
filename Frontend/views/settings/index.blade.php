@@ -234,7 +234,7 @@
                             <tr>
                                 <td class="text-nowrap"><i class="bi bi-file-earmark-code me-1 text-muted"></i>{{ $backup['name'] }}</td>
                                 <td>{{ $sizeLabel }}</td>
-                                <td>{{ \Carbon\Carbon::createFromTimestamp($backup['modified'])->format('M j, Y g:i A') }}</td>
+                                <td>{{ $backup['created_at']->format('M j, Y g:i A') }}</td>
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1">
                                         <a href="{{ route('super-admin.settings.backup.download', $backup['name']) }}" class="btn btn-sm btn-soft" title="Download" data-no-ajax><i class="bi bi-download"></i></a>
