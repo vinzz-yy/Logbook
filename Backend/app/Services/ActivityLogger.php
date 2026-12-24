@@ -49,16 +49,19 @@ class ActivityLogger
 
             if (in_array(strtolower($key), ['password', 'password_confirmation', 'remember_token', 'token', '_token'], true)) {
                 $clean[$key] = '[redacted]';
+
                 continue;
             }
 
             if (is_array($value)) {
                 $clean[$key] = self::scrub($value);
+
                 continue;
             }
 
             if (is_string($value) && mb_strlen($value) > 500) {
                 $clean[$key] = mb_substr($value, 0, 500).'…';
+
                 continue;
             }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LogbookEntry;
 use App\Models\SystemSetting;
+use App\Support\LogbookAccess;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -45,7 +46,7 @@ class HomeController extends Controller
         }
 
         $request->session()->regenerate();
-        $request->session()->put('logbook_access.'.$entry->reference_number, true);
+        LogbookAccess::grant($request, $entry->reference_number);
 
         return redirect()
             ->route('register.show', $entry->reference_number)

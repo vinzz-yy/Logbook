@@ -9,6 +9,7 @@ use App\Models\LogbookEntry;
 use App\Models\VisitPurpose;
 use App\Services\ActivityLogger;
 use App\Services\ClientRegistrationService;
+use App\Support\LogbookAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -16,6 +17,10 @@ class ClientRegistrationController extends Controller
 {
     public function create(Request $request)
     {
+        // A fresh public registration starts a new kiosk visitor's session;
+        // drop access left by any previous record viewed on this browser.
+        LogbookAccess::clear($request);
+
         return $this->privateView('client.registration', array_merge([
             'entry' => null,
             'client' => null,
@@ -275,7 +280,7 @@ class ClientRegistrationController extends Controller
 
     private function authorizeAccess(Request $request, LogbookEntry $entry): ?RedirectResponse
     {
-        if ($request->session()->get('logbook_access.'.$entry->reference_number) === true) {
+        if (LogbookAccess::allows($request, $entry->reference_number)) {
             return null;
         }
 
@@ -289,6 +294,6 @@ class ClientRegistrationController extends Controller
         // Rotate the public kiosk session after a successful lookup/save so a
         // planted session identifier cannot be reused to inherit record access.
         $request->session()->regenerate();
-        $request->session()->put('logbook_access.'.$reference, true);
+        LogbookAccess::grant($request, $reference);
     }
 }

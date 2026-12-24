@@ -37,7 +37,7 @@ Route::get('/register', [ClientRegistrationController::class, 'create'])->name('
 Route::post('/register', [ClientRegistrationController::class, 'store'])->middleware('throttle:20,1,register-store')->name('register.store');
 Route::get('/my-logbook/{reference}', [ClientRegistrationController::class, 'show'])->name('register.show');
 Route::get('/my-logbook/{reference}/edit', [ClientRegistrationController::class, 'edit'])->name('register.edit');
-Route::put('/my-logbook/{reference}', [ClientRegistrationController::class, 'update'])->name('register.update');
+Route::put('/my-logbook/{reference}', [ClientRegistrationController::class, 'update'])->middleware('throttle:20,1,register-update')->name('register.update');
 
 /*
 |--------------------------------------------------------------------------

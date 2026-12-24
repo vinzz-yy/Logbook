@@ -32,6 +32,17 @@ class SystemSettingController extends Controller
         'failed_jobs',
     ];
 
+    /**
+     * Ephemeral framework tables must never be copied into a backup or revived
+     * from an uploaded restore file because they contain live session, cache,
+     * and rate-limit state.
+     */
+    private const EPHEMERAL_TABLES = [
+        'sessions',
+        'cache',
+        'cache_locks',
+    ];
+
     public function index()
     {
         $backups = collect(Storage::disk('local')->files('backups'))
@@ -181,7 +192,7 @@ class SystemSettingController extends Controller
         }
 
         try {
-            $this->validateRestoreSql($sql);
+            $safeSql = $this->prepareRestoreSql($sql);
         } catch (\InvalidArgumentException) {
             return back()->with('error', 'The selected file is not a valid DMW Logbook backup.');
         }
@@ -200,7 +211,7 @@ class SystemSettingController extends Controller
         }
 
         try {
-            DB::unprepared($sql);
+            DB::unprepared($safeSql);
 
             // Backups may predate a schema migration. Apply any pending
             // migrations so restored data is immediately usable.
@@ -267,6 +278,38 @@ class SystemSettingController extends Controller
         }
     }
 
+    /**
+     * Validate a legacy or current backup, then remove statements that target
+     * ephemeral framework tables. Older backups included sessions/cache rows;
+     * skipping them keeps those files restorable without importing stale auth
+     * state or throttling counters.
+     */
+    private function prepareRestoreSql(string $sql): string
+    {
+        $this->validateRestoreSql($sql);
+
+        $kept = [];
+        $hasTableStatement = false;
+
+        foreach ($this->splitSqlStatements($sql) as $statement) {
+            if (preg_match('/^(?:DROP\s+TABLE\s+IF\s+EXISTS|CREATE\s+TABLE|INSERT\s+INTO)\s+`([^`]+)`/i', $statement, $match) === 1) {
+                if (in_array($match[1], self::EPHEMERAL_TABLES, true)) {
+                    continue;
+                }
+
+                $hasTableStatement = true;
+            }
+
+            $kept[] = $statement;
+        }
+
+        if (! $hasTableStatement) {
+            throw new \InvalidArgumentException('Backup file does not contain restorable tables.');
+        }
+
+        return implode(";\n", $kept).";\n";
+    }
+
     private function dropRetiredTables(): void
     {
         foreach (self::RETIRED_TABLES as $table) {
@@ -302,6 +345,7 @@ class SystemSettingController extends Controller
                         $buffer .= $next;
                         $i++;
                     }
+
                     continue;
                 }
 
@@ -320,6 +364,7 @@ class SystemSettingController extends Controller
             if ($char === "'" || $char === '"' || $char === '`') {
                 $quote = $char;
                 $buffer .= $char;
+
                 continue;
             }
 
@@ -329,6 +374,7 @@ class SystemSettingController extends Controller
                     $statements[] = $statement;
                 }
                 $buffer = '';
+
                 continue;
             }
 
@@ -376,22 +422,18 @@ class SystemSettingController extends Controller
         $tableKey = 'Tables_in_'.$database;
         $output = "SET FOREIGN_KEY_CHECKS=0;\n\n";
 
-        // Session and cache rows contain live authentication/csrf state and
-        // must not be copied into downloadable backups. Restoring them would
-        // also revive old sessions and rate-limit counters.
-        $ephemeralTables = ['sessions', 'cache', 'cache_locks'];
-
         foreach ($tables as $table) {
             $name = $table->{$tableKey} ?? array_values((array) $table)[0];
 
-            if (in_array($name, $ephemeralTables, true)) {
+            if (in_array($name, self::EPHEMERAL_TABLES, true)) {
                 continue;
             }
 
-            $createRows = DB::select('SHOW CREATE TABLE `'.str_replace('`', '``', $name).'`');
+            $quotedName = '`'.str_replace('`', '``', $name).'`';
+            $createRows = DB::select('SHOW CREATE TABLE '.$quotedName);
             $createSql = $createRows[0]->{'Create Table'} ?? array_values((array) $createRows[0])[1];
 
-            $output .= "DROP TABLE IF EXISTS `{$name}`;\n{$createSql};\n\n";
+            $output .= "DROP TABLE IF EXISTS {$quotedName};\n{$createSql};\n\n";
 
             foreach (DB::table($name)->get() as $row) {
                 $values = [];
@@ -406,7 +448,7 @@ class SystemSettingController extends Controller
                     }
                 }
 
-                $output .= "INSERT INTO `{$name}` VALUES (".implode(',', $values).");\n";
+                $output .= "INSERT INTO {$quotedName} VALUES (".implode(',', $values).");\n";
             }
 
             $output .= "\n";

@@ -164,7 +164,7 @@ class UserController extends Controller
         $min = max(8, (int) SystemSetting::get('password_min_length', '8'));
 
         $data = $request->validate([
-            'password' => ['required', 'string', Password::min($min)->mixedCase()->numbers()->symbols(), 'confirmed'],
+            'password' => ['required', 'string', 'max:255', Password::min($min)->mixedCase()->numbers()->symbols(), 'confirmed'],
         ]);
 
         $user->forceFill([

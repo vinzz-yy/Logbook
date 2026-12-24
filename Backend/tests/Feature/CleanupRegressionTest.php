@@ -2,14 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SystemSettingController;
 use App\Models\Client;
 use App\Models\LogbookEntry;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\VisitPurpose;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -52,7 +56,7 @@ class CleanupRegressionTest extends TestCase
         ]);
 
         // Simulate legacy/corrupt JSON that decodes to a scalar instead of an array.
-        \Illuminate\Support\Facades\DB::table('clients')
+        DB::table('clients')
             ->where('id', $client->id)
             ->update(['worker_types' => json_encode('land_based')]);
 
@@ -476,5 +480,111 @@ SET FOREIGN_KEY_CHECKS=0;
 CREATE TABLE `not_a_real_table` (`id` int);
 SET FOREIGN_KEY_CHECKS=1;
 SQL);
+    }
+
+    public function test_logo_url_rejects_external_or_traversal_paths(): void
+    {
+        $original = SystemSetting::get('logo_path', 'ui/logo/dmw-logo.png');
+        SystemSetting::flushCache();
+
+        try {
+            foreach ([
+                'https://evil.example/logo.png',
+                '//evil.example/logo.png',
+                'javascript:alert(1)',
+                'ui/../../.env',
+                'assets/../../.env',
+                'uploads/logos/../evil.png',
+                'ui/logo/missing.png',
+            ] as $unsafePath) {
+                SystemSetting::put('logo_path', $unsafePath);
+
+                $url = SystemSetting::logoUrl();
+
+                $this->assertStringContainsString('/assets/ui/logo/dmw-logo.png', $url);
+                $this->assertStringNotContainsString('evil.example', $url);
+                $this->assertStringNotContainsString('javascript:', $url);
+            }
+
+            SystemSetting::put('logo_path', 'assets/images/dmw-logo.png');
+
+            $url = SystemSetting::logoUrl();
+            $this->assertStringContainsString('/assets/images/dmw-logo.png', $url);
+        } finally {
+            SystemSetting::put('logo_path', $original);
+            SystemSetting::flushCache();
+        }
+    }
+
+    public function test_restore_preparation_strips_legacy_session_and_cache_tables(): void
+    {
+        $controller = new SystemSettingController;
+        $method = new \ReflectionMethod($controller, 'prepareRestoreSql');
+        $method->setAccessible(true);
+
+        $sql = <<<'SQL'
+SET FOREIGN_KEY_CHECKS=0;
+DROP TABLE IF EXISTS `sessions`;
+CREATE TABLE `sessions` (`id` varchar(255) NOT NULL);
+INSERT INTO `sessions` VALUES ('old-session');
+DROP TABLE IF EXISTS `cache`;
+CREATE TABLE `cache` (`key` varchar(255) NOT NULL);
+INSERT INTO `cache` VALUES ('old-cache');
+DROP TABLE IF EXISTS `jobs`;
+CREATE TABLE `jobs` (`id` bigint unsigned NOT NULL);
+INSERT INTO `jobs` VALUES (1);
+SET FOREIGN_KEY_CHECKS=1;
+SQL;
+
+        $prepared = $method->invoke($controller, $sql);
+
+        $this->assertStringContainsString('`jobs`', $prepared);
+        $this->assertStringNotContainsString('`sessions`', $prepared);
+        $this->assertStringNotContainsString('`cache`', $prepared);
+        $this->assertStringContainsString('old-session', $sql);
+    }
+
+    public function test_login_intended_url_requires_exact_same_origin(): void
+    {
+        $controller = new AuthController;
+        $method = new \ReflectionMethod($controller, 'isSafeIntendedUrl');
+        $method->setAccessible(true);
+        $request = Request::create('http://localhost/login', 'GET');
+
+        $this->assertTrue($method->invoke($controller, $request, 'http://localhost/logbook'));
+        $this->assertTrue($method->invoke($controller, $request, '/logbook?page=2'));
+        $this->assertFalse($method->invoke($controller, $request, 'http://localhost:9999/logbook'));
+        $this->assertFalse($method->invoke($controller, $request, 'https://localhost/logbook'));
+        $this->assertFalse($method->invoke($controller, $request, '//localhost/logbook'));
+        $this->assertFalse($method->invoke($controller, $request, 'http://evil.example/logbook'));
+    }
+
+    public function test_starting_new_registration_clears_previous_record_access(): void
+    {
+        $response = $this->withSession([
+            'logbook_access' => ['OLD-REFERENCE' => true],
+        ])->get(route('register'));
+
+        $response->assertOk();
+        $response->assertSessionMissing('logbook_access');
+    }
+
+    public function test_public_status_lookup_replaces_previous_record_access(): void
+    {
+        $entry = LogbookEntry::query()
+            ->whereNull('archived_at')
+            ->whereHas('client')
+            ->with('client')
+            ->firstOrFail();
+
+        $response = $this->withSession([
+            'logbook_access' => ['OLD-REFERENCE' => true],
+        ])->post(route('status.lookup'), [
+            'reference_number' => $entry->reference_number,
+            'last_name' => $entry->client->last_name,
+        ]);
+
+        $response->assertRedirect(route('register.show', $entry->reference_number));
+        $response->assertSessionHas('logbook_access', [$entry->reference_number => true]);
     }
 }

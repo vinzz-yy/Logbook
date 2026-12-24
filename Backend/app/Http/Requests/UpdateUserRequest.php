@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\SystemSetting;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
-use App\Models\SystemSetting;
 
 class UpdateUserRequest extends FormRequest
 {
@@ -26,7 +26,7 @@ class UpdateUserRequest extends FormRequest
             'contact_number' => ['nullable', 'string', 'max:30'],
             'role' => ['required', Rule::in(['admin', 'super_admin'])],
             'status' => ['required', Rule::in(['active', 'inactive'])],
-            'password' => ['nullable', 'string', Password::min($min)->mixedCase()->numbers()->symbols(), 'confirmed'],
+            'password' => ['nullable', 'string', 'max:255', Password::min($min)->mixedCase()->numbers()->symbols(), 'confirmed'],
         ];
     }
 }

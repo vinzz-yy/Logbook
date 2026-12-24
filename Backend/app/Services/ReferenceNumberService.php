@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ReferenceSequence;
+use App\Models\SystemSetting;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -35,7 +36,7 @@ class ReferenceNumberService
             $sequence->last_number = (int) $sequence->last_number + 1;
             $sequence->save();
 
-            $format = \App\Models\SystemSetting::get('reference_format', 'DMW-SFLU-{Y}{m}{d}-{seq}');
+            $format = SystemSetting::get('reference_format', 'DMW-SFLU-{Y}{m}{d}-{seq}');
 
             return str_replace(
                 ['{Y}', '{m}', '{d}', '{seq}'],

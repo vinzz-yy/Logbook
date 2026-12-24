@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\SystemSetting;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
-use App\Models\SystemSetting;
 
 class StoreUserRequest extends FormRequest
 {
@@ -23,7 +23,7 @@ class StoreUserRequest extends FormRequest
             'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'contact_number' => ['nullable', 'string', 'max:30'],
-            'password' => ['required', 'string', Password::min($min)->mixedCase()->numbers()->symbols(), 'confirmed'],
+            'password' => ['required', 'string', 'max:255', Password::min($min)->mixedCase()->numbers()->symbols(), 'confirmed'],
             'role' => ['required', Rule::in(['admin', 'super_admin'])],
             'status' => ['required', Rule::in(['active', 'inactive'])],
         ];

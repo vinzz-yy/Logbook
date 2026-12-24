@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class ClientRegistrationService
 {
-    public function __construct(private ReferenceNumberService $references)
-    {
-    }
+    public function __construct(private ReferenceNumberService $references) {}
 
     /**
      * Save a personal logbook record. Existing clients are matched on exact

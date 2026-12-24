@@ -84,12 +84,20 @@ class AuthController extends Controller
             return false;
         }
 
-        $scheme = parse_url($url, PHP_URL_SCHEME);
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
         $host = parse_url($url, PHP_URL_HOST);
+        $port = parse_url($url, PHP_URL_PORT);
 
         if ($host !== null) {
-            return in_array(strtolower((string) $scheme), ['http', 'https'], true)
-                && strcasecmp((string) $host, $request->getHost()) === 0;
+            if ($host === false || ! in_array($scheme, ['http', 'https'], true) || strcasecmp((string) $host, $request->getHost()) !== 0) {
+                return false;
+            }
+
+            $requestScheme = strtolower($request->getScheme());
+            $requestPort = (int) ($request->getPort() ?: ($requestScheme === 'https' ? 443 : 80));
+            $urlPort = $port === null ? ($scheme === 'https' ? 443 : 80) : (int) $port;
+
+            return $scheme === $requestScheme && $urlPort === $requestPort;
         }
 
         // Only same-site absolute paths are allowed. Reject protocol-relative
