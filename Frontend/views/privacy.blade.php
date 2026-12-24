@@ -52,7 +52,7 @@
 
             <div class="reg-actions">
                 <a href="{{ route('home') }}" class="btn btn-soft"><i class="bi bi-arrow-left me-1"></i> Back to home</a>
-                <a href="{{ route('register') }}" class="btn btn-dmw"><i class="bi bi-journal-plus me-1"></i> Go to Personal Logbook</a>
+                <a href="{{ route('register') }}" class="btn btn-dmw"><i class="bi bi-journal-plus me-1"></i> Start Logbook</a>
             </div>
         </div>
     </div>

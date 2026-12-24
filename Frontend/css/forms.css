@@ -219,19 +219,25 @@
 .client-body .form-control::placeholder { color: #94a3b8; }
 .client-body .form-check-label { font-size: 0.82rem; color: #475569; }
 
-.worker-dropdown-toggle {
+.worker-dropdown { width: 100%; max-width: 240px; }
+.client-body .worker-dropdown .worker-dropdown-toggle {
   width: 100%;
+  min-height: 36px;
+  padding: 0.32rem 2rem 0.32rem 0.65rem !important;
+  font-size: 0.82rem;
+  line-height: 1.25;
   text-align: left;
-  padding-right: 2.25rem !important;
+  background-position: right 0.6rem center;
+  background-size: 14px 10px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .worker-dropdown-toggle.is-placeholder { color: #94a3b8; }
-.worker-dropdown .dropdown-menu { width: 100%; min-width: 100%; padding: 0.35rem; }
-.worker-dropdown .dropdown-item { cursor: pointer; border-radius: 6px; padding: 0.5rem 0.65rem; }
+.worker-dropdown .dropdown-menu { width: 100%; min-width: 100%; padding: 0.25rem; }
+.worker-dropdown .dropdown-item { cursor: pointer; border-radius: 6px; padding: 0.35rem 0.5rem; font-size: 0.82rem; line-height: 1.25; }
 .worker-dropdown .dropdown-item:active { background: var(--dmw-blue); color: #fff; }
-.worker-dropdown .form-check-input { margin-top: 0; flex: 0 0 auto; cursor: pointer; }
+.worker-dropdown .form-check-input { width: 0.9rem; height: 0.9rem; margin-top: 0; flex: 0 0 auto; cursor: pointer; }
 .was-validated .worker-dropdown.is-invalid .worker-dropdown-toggle { border-color: #dc3545; }
 .was-validated .worker-dropdown.is-invalid + .invalid-feedback { display: block; }
 

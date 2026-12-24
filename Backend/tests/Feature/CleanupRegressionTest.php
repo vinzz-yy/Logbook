@@ -112,6 +112,18 @@ class CleanupRegressionTest extends TestCase
         $page->assertSee('value="not-an-email"', false);
     }
 
+    public function test_register_entry_points_are_labelled_start_logbook(): void
+    {
+        foreach ([route('home'), route('login'), route('privacy')] as $url) {
+            $response = $this->get($url);
+
+            $response->assertOk();
+            $response->assertSee('Start Logbook');
+            $response->assertDontSee('Go to Personal Logbook');
+            $response->assertDontSee('Start Personal Logbook');
+        }
+    }
+
     public function test_registration_uses_worker_dropdown_and_location_selects(): void
     {
         $response = $this->get(route('register'));

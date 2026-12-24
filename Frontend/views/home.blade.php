@@ -8,18 +8,18 @@
             <div class="reg-card welcome-card">
                 <div class="reg-card-body text-center welcome-card-body">
                     <img src="{{ \App\Models\SystemSetting::logoUrl() }}" alt="DMW seal" class="welcome-logo">
-                    <h1>Welcome to the DMW Digital Personal Logbook</h1>
+                    <h1>Welcome to the DMW Digital Logbook</h1>
                     <p class="welcome-office">
-                        {{ \App\Models\SystemSetting::get('office_name', 'Department of Migrant Workers') }} — San Fernando, La Union.
+                        {{ \App\Models\SystemSetting::get('office_name', 'Department of Migrant Workers') }} - San Fernando, La Union.
                     </p>
                     <p class="welcome-copy">
-                        Record your personal logbook entry and keep your information secure and up to date.
+                        Record your logbook entry and keep your information secure and up to date.
                     </p>
 
                     <div class="d-flex justify-content-center gap-2 flex-wrap">
                         <a href="{{ route('register') }}" class="btn btn-dmw welcome-cta">
                             <i class="bi bi-box-arrow-in-right"></i>
-                            <span>Start Personal Logbook</span>
+                            <span>Start Logbook</span>
                             <i class="bi bi-chevron-right"></i>
                         </a>
                     </div>

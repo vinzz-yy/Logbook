@@ -96,7 +96,7 @@
             </form>
 
             <div class="d-flex justify-content-between mt-3" style="font-size:.78rem">
-                <a href="{{ route('register') }}"><i class="bi bi-journal-plus me-1"></i>Personal Logbook</a>
+                <a href="{{ route('register') }}"><i class="bi bi-journal-plus me-1"></i>Start Logbook</a>
             </div>
 
             <div class="auth-footer">
