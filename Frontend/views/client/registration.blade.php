@@ -81,13 +81,16 @@
                         <div class="col-md-3">
                             <label class="form-label" for="age">Age <span class="req">*</span></label>
                             <input type="number" class="form-control" id="age" name="age"
-                                   value="{{ old('age', $client->age ?? '') }}" min="0" max="120" required>
+                                   value="{{ old('age', $client->age ?? '') }}" min="0" max="120" required
+                                   aria-describedby="ageFeedback">
+                            <div class="invalid-feedback" id="ageFeedback">Age is invalid. Enter an age from 0 to 120.</div>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label" for="contact_number">Contact number <span class="req">*</span></label>
                             <input type="text" class="form-control" id="contact_number" name="contact_number"
                                    value="{{ old('contact_number', $client->contact_number ?? '') }}" maxlength="30"
-                                   placeholder="0917 123 4567" required>
+                                   placeholder="0917 123 4567" required aria-describedby="contactFeedback">
+                            <div class="invalid-feedback" id="contactFeedback">The contact number is invalid. It must not exceed 11 digits.</div>
                         </div>
                         <div class="col-12">
                             <label class="form-label d-block" id="workerClassificationLabel">Worker classification <span class="req">*</span></label>
@@ -215,12 +218,12 @@
                         <div class="col-md-4">
                             <label class="form-label" for="visit_date_display">Visit date &amp; time</label>
                             <div class="d-flex gap-2">
-                                <input type="text" class="form-control" id="visit_date_display"
+                                <input type="text" class="form-control visit-locked" id="visit_date_display"
                                        value="{{ ($entry?->visit_date ?? now())->format('F j, Y') }}"
-                                       readonly aria-readonly="true">
-                                <input type="text" class="form-control text-nowrap" style="max-width:125px"
+                                       readonly disabled tabindex="-1" aria-disabled="true" aria-label="Visit date">
+                                <input type="text" class="form-control text-nowrap visit-locked" id="visit_time_display" style="max-width:125px"
                                        value="{{ $entry?->arrival_time ? $entry->arrival_time_label : now()->format('g:i A') }}"
-                                       readonly aria-readonly="true" aria-label="Visit time" tabindex="-1">
+                                       readonly disabled aria-disabled="true" aria-label="Visit time" tabindex="-1">
                             </div>
                             <div class="form-text"><i class="bi bi-lock me-1"></i>Recorded automatically and cannot be changed.</div>
                         </div>

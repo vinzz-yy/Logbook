@@ -102,7 +102,7 @@ class ReportController extends Controller
         $sheet->setTitle('Report Data');
 
         $office = SystemSetting::get('office_name', 'Department of Migrant Workers');
-        $address = SystemSetting::get('office_address', 'San Fernando, La Union');
+        $address = SystemSetting::get('office_address', 'San Fernando City, La Union');
 
         $headers = [
             'Reference No.', 'Client Name', 'Contact Number', 'Classification', 'Sex', 'Age', 'Purpose of Visit',
@@ -266,7 +266,7 @@ XML);
     private function docxDocument(array $report): string
     {
         $office = SystemSetting::get('office_name', 'Department of Migrant Workers');
-        $address = SystemSetting::get('office_address', 'San Fernando, La Union');
+        $address = SystemSetting::get('office_address', 'San Fernando City, La Union');
         $contact = SystemSetting::get('office_contact');
         $email = SystemSetting::get('office_email');
 

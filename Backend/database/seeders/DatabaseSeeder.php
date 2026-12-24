@@ -37,11 +37,11 @@ class DatabaseSeeder extends Seeder
 
         $settings = [
             'office_name' => 'Department of Migrant Workers',
-            'office_address' => 'DMW Regional Office I, San Fernando, La Union',
+            'office_address' => 'DMW Regional Office I, San Fernando City, La Union',
             'office_contact' => config('privacy.office_contact', '(072) 607-1234'),
             'office_email' => config('privacy.office_email', 'info@dmw.gov.ph'),
             'system_name' => 'DMW Digital Logbook',
-            'system_subtitle' => 'San Fernando, La Union',
+            'system_subtitle' => 'San Fernando City, La Union',
             'system_description' => 'Official digital logbook for DMW Region I clients and personnel.',
             'logo_path' => 'ui/logo/dmw-logo.png',
             'reference_format' => 'DMW-SFLU-{Y}{m}{d}-{seq}',

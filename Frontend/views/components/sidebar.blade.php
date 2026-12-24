@@ -9,7 +9,7 @@
         <span class="brand-divider" aria-hidden="true"></span>
         <div class="brand-text">
             <span class="brand-title">{{ $systemName }}</span>
-            <span class="brand-sub">San Fernando, La Union</span>
+            <span class="brand-sub">San Fernando City, La Union</span>
         </div>
     </div>
 

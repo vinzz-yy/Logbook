@@ -1,7 +1,7 @@
 @php
     $logoUrl = \App\Models\SystemSetting::logoUrl();
     $office = \App\Models\SystemSetting::get('office_name', 'Department of Migrant Workers');
-    $address = \App\Models\SystemSetting::get('office_address', 'San Fernando, La Union');
+    $address = \App\Models\SystemSetting::get('office_address', 'San Fernando City, La Union');
     $contact = \App\Models\SystemSetting::get('office_contact');
     $email = \App\Models\SystemSetting::get('office_email');
 @endphp

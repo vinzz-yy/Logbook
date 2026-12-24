@@ -9,7 +9,7 @@ return [
     'notice' => <<<'TEXT'
 ## Data Privacy Notice
 
-In compliance with Republic Act No. 10173 – Data Privacy Act of 2012, the Department of Migrant Workers (DMW) – San Fernando, La Union is committed to protecting the privacy and security of your personal information in accordance with Republic Act No. 10173, otherwise known as the Data Privacy Act of 2012, and its Implementing Rules and Regulations.
+In compliance with Republic Act No. 10173 – Data Privacy Act of 2012, the Department of Migrant Workers (DMW) – San Fernando City, La Union is committed to protecting the privacy and security of your personal information in accordance with Republic Act No. 10173, otherwise known as the Data Privacy Act of 2012, and its Implementing Rules and Regulations.
 
 ## Purposes of Processing
 
@@ -72,7 +72,7 @@ These rights are subject to the limitations and conditions provided under applic
 
 For questions, requests, or concerns regarding the collection and processing of your personal information, you may contact the DMW office through its designated Data Protection Officer or authorized privacy contact.
 
-- Office: Department of Migrant Workers (DMW) – San Fernando, La Union
+- Office: Department of Migrant Workers (DMW) – San Fernando City, La Union
 - Email: sanfernando@dmw.gov.ph
 
 By proceeding with the personal logbook process, you acknowledge that you have been informed about how your personal information is collected, used, stored, and protected.

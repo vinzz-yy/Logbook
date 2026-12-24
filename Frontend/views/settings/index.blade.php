@@ -63,7 +63,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">System subtitle</label>
-                                <input type="text" class="form-control" name="system_subtitle" value="{{ old('system_subtitle', $settings['system_subtitle'] ?? 'San Fernando, La Union') }}" maxlength="150">
+                                <input type="text" class="form-control" name="system_subtitle" value="{{ old('system_subtitle', $settings['system_subtitle'] ?? 'San Fernando City, La Union') }}" maxlength="150">
                             </div>
                             <div class="col-12">
                                 <label class="form-label">System description</label>

@@ -241,6 +241,17 @@
 .was-validated .worker-dropdown.is-invalid .worker-dropdown-toggle { border-color: #dc3545; }
 .was-validated .worker-dropdown.is-invalid + .invalid-feedback { display: block; }
 
+.client-body .visit-locked,
+.client-body .visit-locked:disabled {
+  background-color: #f8fafc;
+  color: #475569;
+  opacity: 1;
+  pointer-events: none;
+  cursor: not-allowed;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .privacy-box {
   background: #f8fafc;
   border: 1px solid var(--border);

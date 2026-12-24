@@ -1,6 +1,6 @@
-# DMW San Fernando, La Union — Digital Logbook Management System
+# DMW San Fernando City, La Union — Digital Logbook Management System
 
-A complete Laravel MVC application for the Department of Migrant Workers (DMW) San Fernando, La Union office. Clients save their personal information through a public form or kiosk, then view and edit their own logbook record; staff monitor entries and generate official reports.
+A complete Laravel MVC application for the Department of Migrant Workers (DMW) San Fernando City, La Union office. Clients save their personal information through a public form or kiosk, then view and edit their own logbook record; staff monitor entries and generate official reports.
 
 ## Project structure
 

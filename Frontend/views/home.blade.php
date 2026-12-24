@@ -10,7 +10,7 @@
                     <img src="{{ \App\Models\SystemSetting::logoUrl() }}" alt="DMW seal" class="welcome-logo">
                     <h1>Welcome to the DMW Digital Logbook</h1>
                     <p class="welcome-office">
-                        {{ \App\Models\SystemSetting::get('office_name', 'Department of Migrant Workers') }} - San Fernando, La Union.
+                        {{ \App\Models\SystemSetting::get('office_name', 'Department of Migrant Workers') }} - San Fernando City, La Union.
                     </p>
                     <p class="welcome-copy">
                         Record your logbook entry and keep your information secure and up to date.

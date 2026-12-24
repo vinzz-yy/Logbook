@@ -24,7 +24,7 @@
             <img src="{{ $logoUrl }}" alt="Department of Migrant Workers seal" class="seal">
             <div class="gov">Republic of the Philippines</div>
             <h1>Department of Migrant Workers</h1>
-            <p>Digital Logbook Management System for the DMW office in San Fernando, La Union.</p>
+            <p>Digital Logbook Management System for the DMW office in San Fernando City, La Union.</p>
 
             <ul class="auth-points">
                 <li><i class="bi bi-shield-check"></i><span>Role-based access for Super Administrators and Front Desk Administrators.</span></li>
@@ -33,7 +33,7 @@
             </ul>
         </div>
         <div class="brand-footer">
-            <div>DMW Regional Office I &bull; San Fernando, La Union</div>
+            <div>DMW Regional Office I &bull; San Fernando City, La Union</div>
             <div>Authorized personnel only. All activity is recorded.</div>
         </div>
     </section>

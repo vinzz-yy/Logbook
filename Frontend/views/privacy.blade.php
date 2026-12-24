@@ -14,7 +14,7 @@
             <div>
                 <h2>Privacy Notice</h2>
                 <p>In Compliance with Republic Act No. 10173 – Data Privacy Act of 2012</p>
-                <p style="margin-top:.25rem;font-size:.82rem">Official Personal Logbook System – Department of Migrant Workers (DMW), San Fernando, La Union</p>
+                <p style="margin-top:.25rem;font-size:.82rem">Official Personal Logbook System – Department of Migrant Workers (DMW), San Fernando City, La Union</p>
                 <span class="badge badge-blue mt-2">Notice version {{ $privacyVersion }}</span>
             </div>
         </div>

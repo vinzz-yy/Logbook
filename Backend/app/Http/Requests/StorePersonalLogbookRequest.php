@@ -29,8 +29,10 @@ class StorePersonalLogbookRequest extends FormRequest
                     $digits = '0'.substr($digits, 2);
                 }
 
-                if (strlen($digits) < 7 || strlen($digits) > 15) {
-                    $fail('Enter a valid contact number (for example 0917 123 4567).');
+                if (strlen($digits) > 11) {
+                    $fail('The contact number is invalid. It must not exceed 11 digits.');
+                } elseif (strlen($digits) < 7) {
+                    $fail('The contact number is invalid. Enter at least 7 digits (for example 0917 123 4567).');
                 }
             }],
             'worker_types' => ['required', 'array', 'min:1'],
@@ -52,7 +54,10 @@ class StorePersonalLogbookRequest extends FormRequest
     {
         return [
             'privacy.accepted' => 'You must acknowledge the privacy notice to save your information.',
-            'contact_number.regex' => 'Enter a valid contact number (for example 0917 123 4567).',
+            'age.integer' => 'Age is invalid. Enter a valid age from 0 to 120.',
+            'age.min' => 'Age is invalid. Enter a valid age from 0 to 120.',
+            'age.max' => 'Age is invalid. Enter a valid age from 0 to 120.',
+            'contact_number.regex' => 'The contact number is invalid. Use digits, spaces, +, -, or parentheses.',
             'worker_types.required' => 'Select at least one worker classification (Land-based or Sea-based).',
             'worker_types.min' => 'Select at least one worker classification (Land-based or Sea-based).',
         ];

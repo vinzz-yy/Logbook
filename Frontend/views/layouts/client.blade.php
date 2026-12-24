@@ -1,6 +1,6 @@
 @php
     $systemName = \App\Models\SystemSetting::get('system_name', 'DMW Digital Logbook');
-    $systemSubtitle = \App\Models\SystemSetting::get('system_subtitle', 'San Fernando, La Union');
+    $systemSubtitle = \App\Models\SystemSetting::get('system_subtitle', 'San Fernando City, La Union');
     $logoUrl = \App\Models\SystemSetting::logoUrl();
     $themeAccent = \App\Models\SystemSetting::get('theme_accent', '#0038A8');
     if (! preg_match('/^#[0-9A-Fa-f]{6}$/', (string) $themeAccent)) {

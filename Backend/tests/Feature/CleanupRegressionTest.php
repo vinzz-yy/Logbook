@@ -184,6 +184,73 @@ class CleanupRegressionTest extends TestCase
         $this->assertSame('San Fernando City', $entry->visit_municipality);
     }
 
+    public function test_registration_enforces_contact_and_age_limits(): void
+    {
+        $purpose = VisitPurpose::where('purpose_name', 'Other')->firstOrFail();
+
+        $payload = [
+            'first_name' => 'Limit',
+            'middle_name' => '',
+            'last_name' => 'Validation',
+            'suffix' => '',
+            'sex' => 'male',
+            'age' => '30',
+            'contact_number' => '0917 123 4567',
+            'worker_types' => ['land_based'],
+            'visit_purpose_id' => $purpose->id,
+            'other_purpose' => 'Attend Seminar',
+            'visit_province' => 'La Union',
+            'visit_municipality' => 'Bauang',
+            'visit_barangay' => 'Poblacion',
+            'privacy' => '1',
+        ];
+
+        $overlongContact = $this->from(route('register'))->post(route('register.store'), array_merge($payload, [
+            'contact_number' => '09123232323232323',
+        ]));
+
+        $overlongContact->assertRedirect(route('register'));
+        $overlongContact->assertSessionHasErrors([
+            'contact_number' => 'The contact number is invalid. It must not exceed 11 digits.',
+        ]);
+        $this->assertFalse(Client::where('first_name', 'Limit')->where('last_name', 'Validation')->exists());
+
+        $overlongAge = $this->from(route('register'))->post(route('register.store'), array_merge($payload, [
+            'age' => '1000',
+        ]));
+
+        $overlongAge->assertRedirect(route('register'));
+        $overlongAge->assertSessionHasErrors([
+            'age' => 'Age is invalid. Enter a valid age from 0 to 120.',
+        ]);
+        $this->assertFalse(Client::where('first_name', 'Limit')->where('last_name', 'Validation')->exists());
+    }
+
+    public function test_registration_validation_markup_and_locked_visit_datetime(): void
+    {
+        $response = $this->get(route('register'));
+
+        $response->assertOk();
+        $response->assertSee('id="validationModal"', false);
+        $response->assertSee('The contact number is invalid. It must not exceed 11 digits.');
+        $response->assertSee('Age is invalid. Enter an age from 0 to 120.');
+
+        $html = $response->getContent();
+        $this->assertMatchesRegularExpression('/<input[^>]*id="visit_date_display"[^>]*\bdisabled\b[^>]*>/s', $html);
+        $this->assertMatchesRegularExpression('/<input[^>]*id="visit_time_display"[^>]*\bdisabled\b[^>]*>/s', $html);
+    }
+
+    public function test_san_fernando_labels_use_san_fernando_city(): void
+    {
+        foreach ([route('home'), route('login'), route('privacy')] as $url) {
+            $response = $this->get($url);
+
+            $response->assertOk();
+            $response->assertSee('San Fernando City, La Union');
+            $response->assertDontSee('San Fernando, La Union');
+        }
+    }
+
     public function test_municipality_options_exclude_la_trinidad_and_baguio_and_canonicalize_san_fernando(): void
     {
         $response = $this->get(route('register'));

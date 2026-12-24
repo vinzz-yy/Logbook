@@ -1,7 +1,7 @@
 @php
     $logoUrl = \App\Models\SystemSetting::logoUrl();
     $office = \App\Models\SystemSetting::get('office_name', 'Department of Migrant Workers');
-    $address = \App\Models\SystemSetting::get('office_address', 'San Fernando, La Union');
+    $address = \App\Models\SystemSetting::get('office_address', 'San Fernando City, La Union');
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -75,7 +75,7 @@
     </div>
 
     <div class="report-note">
-        Generated {{ now()->format('F j, Y g:i A') }} &bull; {{ \App\Models\SystemSetting::get('system_name', 'DMW Digital Logbook') }} &bull; San Fernando, La Union
+        Generated {{ now()->format('F j, Y g:i A') }} &bull; {{ \App\Models\SystemSetting::get('system_name', 'DMW Digital Logbook') }} &bull; San Fernando City, La Union
     </div>
 </div>
 </body>
