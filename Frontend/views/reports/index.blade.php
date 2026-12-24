@@ -14,6 +14,16 @@
     @php
         $exportQuery = request()->query();
         unset($exportQuery['format']);
+        $currentSort = $filters['sort'] ?? 'date';
+        $currentDirection = $filters['direction'] ?? 'desc';
+        $alphaSortLink = function (string $direction) {
+            $query = request()->query();
+            unset($query['page']);
+            $query['sort'] = 'client';
+            $query['direction'] = $direction;
+
+            return route('reports.index', $query);
+        };
     @endphp
 
     <div class="page-heading">
@@ -21,7 +31,22 @@
             <h1>Reports</h1>
             <p>Review and export live logbook records for the selected period.</p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="sort-caption">Sort client</span>
+            <div class="btn-group sort-alpha" role="group" aria-label="Sort client name">
+                <a href="{{ $alphaSortLink('asc') }}"
+                   class="btn btn-soft {{ $currentSort === 'client' && $currentDirection === 'asc' ? 'active' : '' }}"
+                   title="Sort client name from A to Z"
+                   @if ($currentSort === 'client' && $currentDirection === 'asc') aria-current="true" @endif>
+                    <i class="bi bi-sort-alpha-down"></i> A to Z
+                </a>
+                <a href="{{ $alphaSortLink('desc') }}"
+                   class="btn btn-soft {{ $currentSort === 'client' && $currentDirection === 'desc' ? 'active' : '' }}"
+                   title="Sort client name from Z to A"
+                   @if ($currentSort === 'client' && $currentDirection === 'desc') aria-current="true" @endif>
+                    <i class="bi bi-sort-alpha-down-alt"></i> Z to A
+                </a>
+            </div>
             <div class="dropdown">
                 <button class="btn btn-dmw dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="bi bi-download me-1"></i> Generate Report

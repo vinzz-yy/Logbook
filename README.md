@@ -109,7 +109,7 @@ Set the initial passwords through `SEED_SUPERADMIN_PASSWORD` and `SEED_ADMIN_PAS
 - **View and edit your record** after saving. A reference number plus surname opens the saved record through `/find-logbook`; editing updates the same entry instead of creating a duplicate.
 - **Reference numbers** generated safely through the locked `reference_sequences` table using the format `DMW-SFLU-{Y}{m}{d}-{seq}`.
 - **Role-based access control**: Admin and Super Admin share the operational logbook; Super Admin additionally manages users and settings.
-- **Logbook management** with personal-information columns, search and date filters, record details, archive/restore, and CSV/print exports.
+- **Logbook management** with personal-information columns, search and date filters, client name A–Z/Z–A sorting, record details, archive/restore, and print views.
 - **Dashboards and reports** powered by live database queries: daily and monthly totals, sex distribution, age groups, and custom date-range reports with Chart.js visualisations and PDF/Excel/print exports.
 - **Audit trail** for sign-ins, logbook saves, edits, and administrative changes.
 - **Smooth module navigation** for staff pages without full-page reloads, with a normal page-load fallback.

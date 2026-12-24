@@ -268,6 +268,88 @@ class CleanupRegressionTest extends TestCase
         $response->assertSee('value="2026-12-24"', false);
     }
 
+    public function test_logbook_and_reports_offer_alphabetical_client_sorting(): void
+    {
+        $superadmin = User::where('role', 'super_admin')->firstOrFail();
+
+        $logbook = $this->actingAs($superadmin)->get(route('logbook.index'));
+        $logbook->assertOk();
+        $logbook->assertDontSee('Export CSV');
+        $logbook->assertDontSee(route('logbook.export'), false);
+        $logbook->assertSee('Sort client');
+        $logbook->assertSee('A to Z');
+        $logbook->assertSee('Z to A');
+        $this->assertMatchesRegularExpression(
+            '/href="[^"]*logbook\?[^"]*sort=client(?:&amp;|&)direction=asc[^"]*"/',
+            $logbook->getContent()
+        );
+        $this->assertMatchesRegularExpression(
+            '/href="[^"]*logbook\?[^"]*sort=client(?:&amp;|&)direction=desc[^"]*"/',
+            $logbook->getContent()
+        );
+
+        $ascending = $this->actingAs($superadmin)->get(route('logbook.index', [
+            'sort' => 'client',
+            'direction' => 'asc',
+        ]));
+        $descending = $this->actingAs($superadmin)->get(route('logbook.index', [
+            'sort' => 'client',
+            'direction' => 'desc',
+        ]));
+
+        $this->assertClientOrder($ascending->viewData('entries')->getCollection(), false);
+        $this->assertClientOrder($descending->viewData('entries')->getCollection(), true);
+        $ascending->assertSee('aria-current="true"', false);
+
+        $reports = $this->actingAs($superadmin)->get(route('reports.index', [
+            'type' => 'all',
+            'start' => '2026-12-01',
+            'end' => '2026-12-24',
+        ]));
+        $reports->assertOk();
+        $reports->assertSee('Sort client');
+        $reports->assertSee('A to Z');
+        $reports->assertSee('Z to A');
+
+        foreach (['asc', 'desc'] as $direction) {
+            $this->assertMatchesRegularExpression(
+                '/href="[^"]*reports\?[^"]*start=2026-12-01[^"]*end=2026-12-24[^"]*sort=client(?:&amp;|&)direction='.$direction.'[^"]*"/',
+                $reports->getContent()
+            );
+        }
+
+        $reportWithSort = $this->actingAs($superadmin)->get(route('reports.index', [
+            'type' => 'all',
+            'sort' => 'client',
+            'direction' => 'asc',
+        ]));
+        $this->assertClientOrder($reportWithSort->viewData('report')['entries']->getCollection(), false);
+    }
+
+    /**
+     * @param  iterable<int, LogbookEntry>  $entries
+     */
+    private function assertClientOrder(iterable $entries, bool $descending): void
+    {
+        $keys = [];
+
+        foreach ($entries as $entry) {
+            $keys[] = strtolower(trim($entry->client->last_name.'|'.$entry->client->first_name));
+        }
+
+        $this->assertNotEmpty($keys);
+
+        for ($index = 1, $count = count($keys); $index < $count; $index++) {
+            $comparison = strcmp($keys[$index - 1], $keys[$index]);
+
+            if ($descending) {
+                $this->assertGreaterThanOrEqual(0, $comparison);
+            } else {
+                $this->assertLessThanOrEqual(0, $comparison);
+            }
+        }
+    }
+
     public function test_san_fernando_labels_use_san_fernando_city(): void
     {
         foreach ([route('home'), route('login'), route('privacy')] as $url) {

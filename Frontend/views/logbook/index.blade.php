@@ -11,15 +11,55 @@
 @endpush
 
 @section('content')
+    @php
+        $currentSort = $filters['sort'] ?? 'date';
+        $currentDirection = $filters['direction'] ?? 'desc';
+        $sortLink = function (string $column) use ($currentSort, $currentDirection) {
+            $query = request()->query();
+            unset($query['page']);
+            $query['sort'] = $column;
+            $query['direction'] = $currentSort === $column && $currentDirection === 'asc' ? 'desc' : 'asc';
+
+            return route('logbook.index', $query);
+        };
+        $sortIcon = function (string $column) use ($currentSort, $currentDirection) {
+            if ($currentSort !== $column) {
+                return 'bi-arrow-down-up';
+            }
+
+            return $currentDirection === 'asc' ? 'bi-sort-up' : 'bi-sort-down';
+        };
+        $alphaSortLink = function (string $direction) {
+            $query = request()->query();
+            unset($query['page']);
+            $query['sort'] = 'client';
+            $query['direction'] = $direction;
+
+            return route('logbook.index', $query);
+        };
+    @endphp
+
     <div class="page-heading">
         <div>
             <h1>Logbook Records</h1>
             <p>Review saved personal information and visit details. Each row is one client visit.</p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a href="{{ route('logbook.export', request()->query()) }}" class="btn btn-soft" data-no-ajax>
-                <i class="bi bi-download me-1"></i> Export CSV
-            </a>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="sort-caption">Sort client</span>
+            <div class="btn-group sort-alpha" role="group" aria-label="Sort client name">
+                <a href="{{ $alphaSortLink('asc') }}"
+                   class="btn btn-soft {{ $currentSort === 'client' && $currentDirection === 'asc' ? 'active' : '' }}"
+                   title="Sort client name from A to Z"
+                   @if ($currentSort === 'client' && $currentDirection === 'asc') aria-current="true" @endif>
+                    <i class="bi bi-sort-alpha-down"></i> A to Z
+                </a>
+                <a href="{{ $alphaSortLink('desc') }}"
+                   class="btn btn-soft {{ $currentSort === 'client' && $currentDirection === 'desc' ? 'active' : '' }}"
+                   title="Sort client name from Z to A"
+                   @if ($currentSort === 'client' && $currentDirection === 'desc') aria-current="true" @endif>
+                    <i class="bi bi-sort-alpha-down-alt"></i> Z to A
+                </a>
+            </div>
         </div>
     </div>
 
@@ -88,26 +128,6 @@
                 </div>
             </div>
         </form>
-
-        @php
-            $currentSort = $filters['sort'] ?? 'date';
-            $currentDirection = $filters['direction'] ?? 'desc';
-            $sortLink = function (string $column) use ($currentSort, $currentDirection) {
-                $query = request()->query();
-                unset($query['page']);
-                $query['sort'] = $column;
-                $query['direction'] = $currentSort === $column && $currentDirection === 'asc' ? 'desc' : 'asc';
-
-                return route('logbook.index', $query);
-            };
-            $sortIcon = function (string $column) use ($currentSort, $currentDirection) {
-                if ($currentSort !== $column) {
-                    return 'bi-arrow-down-up';
-                }
-
-                return $currentDirection === 'asc' ? 'bi-sort-up' : 'bi-sort-down';
-            };
-        @endphp
 
         <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style="font-size:.75rem;color:var(--muted)">
             <span>Showing {{ $entries->firstItem() ?? 0 }}–{{ $entries->lastItem() ?? 0 }} of {{ number_format($entries->total()) }} records</span>

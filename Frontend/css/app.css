@@ -427,6 +427,22 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 700; letter-spacing: -0
 .sort-link.active { color: var(--dmw-blue); }
 .sort-link.active .bi { opacity: 1; }
 
+.sort-caption { font-size: 0.72rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.sort-alpha .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 38px;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+.sort-alpha .btn .bi { font-size: 0.9rem; }
+.sort-alpha .btn.active {
+  background: var(--dmw-blue);
+  border-color: var(--dmw-blue);
+  color: #fff;
+}
+
 @media print {
   .sort-link { color: inherit !important; }
   .sort-link .bi { display: none; }
